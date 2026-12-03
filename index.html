@@ -12,42 +12,54 @@
 <style>
 @font-face{font-family:"WD";src:url(display.woff2) format("woff2");font-weight:200 900;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0c0c11;--ac:#a39bff;--lime:#c8ff5a;--t:#f2f2f5;--m:#8b8b99}
+:root{--bg:#0c0c11;--ac:#a39bff;--lime:#c8ff5a;--t:#f2f2f5;--m:#8b8b99;--red:#ff5a7a}
 html,body{background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 body{overflow-x:hidden}
 .D{font-family:"WD","Arial Black",system-ui,sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.02}
 /* the glowing arcs at the edges, as in Spotify's Wrapped */
-.glow{position:fixed;left:50%;width:170vmax;height:120vmax;transform:translateX(-50%);pointer-events:none;z-index:0;filter:blur(18px) saturate(1.3);opacity:.9}
-.glow.t{top:-104vmax;animation:breathe 9s ease-in-out infinite alternate}
-.glow.b{bottom:-104vmax;animation:breathe 11s ease-in-out infinite alternate-reverse}
-.glow{background:radial-gradient(ellipse 50% 50% at 50% 50%,transparent 74%,#5b3dff 79%,#3d7bff 83%,#7dff6a 87%,#ff5a7a 91%,#7a3dff 95%,transparent 99%)}
+.glow{position:fixed;left:50%;width:170vmax;height:120vmax;transform:translateX(-50%);pointer-events:none;z-index:0;filter:blur(18px) saturate(1.3);opacity:.9;background:radial-gradient(ellipse 50% 50% at 50% 50%,transparent 74%,#5b3dff 79%,#3d7bff 83%,#7dff6a 87%,#ff5a7a 91%,#7a3dff 95%,transparent 99%)}
+.glow.t{top:-108vmax;animation:breathe 9s ease-in-out infinite alternate}
+.glow.b{bottom:-108vmax;animation:breathe 11s ease-in-out infinite alternate-reverse}
 @keyframes breathe{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.05)}}
 .top{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) 18px 0;font-size:13px;font-weight:700}
 .top a,.top button{color:var(--t);opacity:.7;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer}
-.scr{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 26px}
-.k{font-size:15px;color:var(--ac);font-weight:700;margin-bottom:14px}
-h1{font-size:clamp(40px,12vw,64px);color:var(--ac)}
-.sub{margin-top:14px;color:#c9c9d6;max-width:28ch}
-.pill{display:inline-block;margin-top:30px;background:#fff;color:#000;border:0;border-radius:99px;padding:14px 26px;font-family:inherit;font-weight:700;font-size:16px;line-height:1;cursor:pointer;text-decoration:none;transition:transform .12s}
-.pill:active{transform:scale(.96)}
-.how{margin-top:18px;font-size:13px;color:var(--m);max-width:30ch}
+.k{font-size:14px;color:var(--ac);font-weight:700;margin-bottom:10px}
+h1{font-size:clamp(38px,11.5vw,60px);color:var(--ac)}
+.sub{margin-top:10px;color:#c9c9d6;max-width:30ch}
+.pill{display:inline-block;margin-top:22px;background:#fff;color:#000;border:0;border-radius:99px;padding:14px 28px;font-family:inherit;font-weight:700;font-size:16px;line-height:1;cursor:pointer;text-decoration:none;transition:transform .12s}
+.pill:hover{transform:scale(1.03)}.pill:active{transform:scale(.96)}
+.how{margin-top:12px;font-size:12.5px;color:var(--m);max-width:32ch}
 .how b{color:#c9c9d6;font-weight:600}
-.down{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:11px;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:6px}
-.down i{width:30px;height:30px;border-radius:50%;background:#ffffff1f;display:grid;place-items:center;font-style:normal;font-size:14px}
-/* credits */
-.num{font-size:clamp(96px,34vw,150px);color:var(--lime);line-height:.9}
-.unit{font-size:22px;color:var(--lime);margin-top:6px}
-.track{width:min(280px,70vw);height:6px;border-radius:9px;background:#ffffff1a;margin:22px auto 0;overflow:hidden}
+.tiny{font-size:11.5px;color:var(--m)}
+/* one screen: the hero on top (left on a computer), credits and the note below (right) */
+.home{position:relative;z-index:1;height:100svh;min-height:560px;display:flex;flex-direction:column;padding:max(54px,calc(env(safe-area-inset-top) + 40px)) 20px max(16px,env(safe-area-inset-bottom))}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.side{background:#0c0c11cc;border:1px solid #ffffff14;border-radius:18px;padding:14px 16px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.crh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--m)}
+.crn{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.num{font-size:34px;color:var(--lime);line-height:1}
+.unit{font-size:13px;color:var(--lime)}
+.track{height:5px;border-radius:9px;background:#ffffff1a;margin:8px 0 6px;overflow:hidden}
 .track div{height:100%;width:100%;background:var(--lime);border-radius:9px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
-.out .num,.out .unit{color:#ff5a7a}.out .track div{background:#ff5a7a}
-.stamp{display:none;margin:0 auto 22px;border:4px solid #ff5a7a;color:#ff5a7a;font-size:28px;padding:8px 14px;border-radius:8px;transform:rotate(-6deg);text-transform:uppercase;line-height:1}
-.out .stamp{display:inline-block}
-/* the note */
-.note{max-width:30ch;font-size:17px;line-height:1.5;color:#e4e4ee}
-.note p+p{margin-top:12px}
-.sig{margin-top:22px;font-size:13px;color:var(--m)}
-.priv{margin-top:26px;font-size:12px;color:var(--m);max-width:30ch}
+.stamp{display:none;border:2.5px solid var(--red);color:var(--red);font-size:12px;padding:3px 7px;border-radius:5px;transform:rotate(-5deg);text-transform:uppercase;line-height:1}
+.out .stamp{display:inline-block}.out .num,.out .unit{color:var(--red)}.out .track div{background:var(--red)}
+.note{margin-top:12px;padding-top:12px;border-top:1px solid #ffffff14;font-size:13px;line-height:1.45;color:#dcdce6}
+.note a{color:var(--t);font-weight:700}
+.sig{margin-top:6px;color:var(--m);font-size:12px}
+.priv{margin-top:8px}
+@media (max-height:700px){h1{font-size:clamp(34px,10vw,48px)}.sub{display:none}.pill{margin-top:16px}.home{padding-top:46px}}
+@media (min-width:900px){
+  .home{flex-direction:row;align-items:center;gap:6vw;max-width:1240px;margin:0 auto;padding:0 6vw}
+  .hero{align-items:flex-start;text-align:left}
+  h1{font-size:clamp(64px,6.6vw,104px)}
+  .k{font-size:17px}.sub{font-size:18px;margin-top:16px}.how{font-size:14px}.pill{margin-top:30px;font-size:18px;padding:17px 34px}
+  .side{flex:0 0 360px;padding:26px 26px 22px;border-radius:24px}
+  .num{font-size:96px;line-height:.9}.crn{flex-direction:column;align-items:flex-start;gap:4px;margin-top:10px}.unit{font-size:18px}
+  .track{height:6px;margin:16px 0 8px}
+  .note{font-size:15px;margin-top:20px;padding-top:18px}.sig{font-size:13px}
+}
 /* job screens */
+.scr{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 26px}
 .steps{margin-top:26px;display:flex;flex-direction:column;gap:10px;text-align:left}
 .st{display:flex;align-items:center;gap:10px;color:#5d5d6b;font-weight:600;font-size:14px}
 .st i{width:16px;height:16px;border-radius:50%;border:2px solid #44444f;flex:0 0 16px}
@@ -67,33 +79,23 @@ h1{font-size:clamp(40px,12vw,64px);color:var(--ac)}
 <div class="glow t"></div><div class="glow b"></div>
 <div class="top"><span>Group Wrapped</span><span><button id="lang">EN</button> · <a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a></span></div>
 
-<div id="home">
-  <section class="scr in">
+<main id="home" class="home in">
+  <section class="hero">
     <p class="k" data-t="k"></p>
     <h1 class="D" data-t="h1"></h1>
     <p class="sub" data-t="sub"></p>
     <label class="pill" id="pick"><input type="file" id="file" accept=".zip,.txt,application/zip,text/plain" hidden><span data-t="pick"></span></label>
     <p class="how" data-t="how"></p>
-    <div class="down"><span data-t="more"></span><i>↓</i></div>
   </section>
-
-  <section class="scr" id="cr">
-    <p class="k" data-t="crK"></p>
-    <div class="stamp D">Out of credits</div>
-    <div class="num D" id="crN">100</div>
-    <p class="unit D" data-t="crU"></p>
+  <aside class="side" id="cr">
+    <div class="crh"><span data-t="crK"></span><span class="stamp D">Out of credits</span></div>
+    <div class="crn"><b class="num D" id="crN">100</b><span class="unit D" data-t="crU"></span></div>
     <div class="track"><div id="crBar"></div></div>
-    <p class="how" id="crS" data-t="crS"></p>
-  </section>
-
-  <section class="scr">
-    <p class="k" data-t="noteK"></p>
-    <div class="note" data-t="note"></div>
-    <a class="pill" href="https://x.com/DMTmain" target="_blank" rel="noopener" data-t="follow"></a>
-    <p class="sig" data-t="sig"></p>
-    <p class="priv" data-t="priv"></p>
-  </section>
-</div>
+    <p class="tiny" id="crS" data-t="crS"></p>
+    <div class="note"><span data-t="note"></span><p class="sig">— Dimitri · <a href="https://x.com/DMTmain" target="_blank" rel="noopener" data-t="follow"></a></p></div>
+    <p class="tiny priv" data-t="priv"></p>
+  </aside>
+</main>
 
 <section class="scr" id="wait" hidden>
   <p class="k" id="wK"></p>
@@ -128,9 +130,9 @@ const T = {
   es: {
     k: 'Tu grupo de WhatsApp', h1: 'Su año,<br>Wrapped', sub: 'Quién no se calla, el dúo del año, las frases y un premio para cada uno.',
     pick: 'Subir el chat', how: 'En WhatsApp: el grupo → su nombre → <b>Exportar chat</b> → <b>Sin archivos</b>. Unos 3 minutos.', more: 'Más',
-    crK: 'Créditos que quedan', crU: 'de 100 dólares', crS: 'En vivo. Cuando llegue a 0, se acabó.', outS: 'Se acabaron. Molésteme por X: @DMTmain',
-    noteK: 'Una nota', note: '<p>Gente, les he puesto $100 en créditos para que lo usen. Si se acaban, rip.</p><p>Traten de usarlo solo una vez (dejen para los demás). Molésteme por X si quieren, compártanlo, ¡ojalá les guste!</p><p>Feliz Navidad y feliz año nuevo.</p>',
-    follow: 'Seguir a @DMTmain', sig: 'Dimitri · se aprecia el follow, gracias', priv: 'No guardo tu chat (no me interesa, gracias). Una IA lo lee una vez, escribe tu Wrapped y se borra. Tu link dura 7 días.',
+    crK: 'Créditos', crU: 'de $100 quedan', crS: 'En vivo. Cuando llegue a 0, se acabó.', outS: 'Se acabaron. Molésteme por X: @DMTmain',
+    noteK: 'Una nota', note: 'Gente, les puse $100 en créditos para que lo usen; si se acaban, rip. Úsenlo una sola vez (dejen para los demás), compártanlo y molésteme por X si quieren. ¡Ojalá les guste, y feliz Navidad y año nuevo!',
+    follow: 'sígueme en X, se aprecia', sig: '', priv: 'No guardo tu chat (no me interesa, gracias). Una IA lo lee una vez, escribe tu Wrapped y se borra. Tu link dura 7 días.',
     wT: 'Haciendo su Wrapped', warn: 'No cierres ni recargues esta pestaña: no hay login.', warn2: 'Guarda el link o descarga el .html antes de cerrar.',
     up: 'Subiendo el chat', read: 'Leyendo el chat', count: 'Contando', write: 'Escribiendo los premios', check: 'Revisando cada frase', build: 'Poniéndole música',
     queue: (n) => n > 1 ? (n - 1) + ' grupo' + (n > 2 ? 's' : '') + ' antes que el tuyo' : 'Eres el siguiente',
@@ -142,9 +144,9 @@ const T = {
   en: {
     k: 'Your WhatsApp group', h1: 'Its year,<br>Wrapped', sub: 'Who never shuts up, the duo of the year, the quotes and an award for everyone.',
     pick: 'Upload the chat', how: 'In WhatsApp: the group → its name → <b>Export chat</b> → <b>Without media</b>. About 3 minutes.', more: 'More',
-    crK: 'Credits left', crU: 'of 100 dollars', crS: 'Live. When it hits 0, that’s it.', outS: 'They’re gone. Bug me on X: @DMTmain',
-    noteK: 'A note', note: '<p>Hey people, I put $100 in credits for you to use. When they run out, rip.</p><p>Try to use it only once (leave some for the rest). Bug me on X if you want, share it, hope you like it!</p><p>Merry Christmas and happy new year.</p>',
-    follow: 'Follow @DMTmain', sig: 'Dimitri · the follow is appreciated, thanks', priv: 'I don’t keep your chat (not interested, thanks). An AI reads it once, writes your Wrapped and it’s deleted. Your link lasts 7 days.',
+    crK: 'Credits', crU: 'of $100 left', crS: 'Live. When it hits 0, that’s it.', outS: 'They’re gone. Bug me on X: @DMTmain',
+    noteK: 'A note', note: 'Hey people, I put $100 in credits for you; when they run out, rip. Use it only once (leave some for the rest), share it and bug me on X if you want. Hope you like it, and merry Christmas and happy new year!',
+    follow: 'follow me on X, appreciated', sig: '', priv: 'I don’t keep your chat (not interested, thanks). An AI reads it once, writes your Wrapped and it’s deleted. Your link lasts 7 days.',
     wT: 'Making your Wrapped', warn: 'Don’t close or reload this tab: there’s no login.', warn2: 'Save the link or download the .html before closing.',
     up: 'Uploading the chat', read: 'Reading the chat', count: 'Counting', write: 'Writing the awards', check: 'Checking every quote', build: 'Adding the music',
     queue: (n) => n > 1 ? (n - 1) + ' group' + (n > 2 ? 's' : '') + ' ahead of yours' : 'You’re next',
