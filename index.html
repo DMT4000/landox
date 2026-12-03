@@ -4,151 +4,194 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Group Wrapped · el año de tu grupo de WhatsApp</title>
-<meta name="description" content="Sube el chat de tu grupo y recibe su Wrapped: premios, frases, el dúo del año. No guardamos tu chat.">
+<meta name="description" content="Sube el chat de tu grupo y recibe su Wrapped: premios, frases, el dúo del año.">
 <meta property="og:title" content="Group Wrapped · el año de tu grupo de WhatsApp">
 <meta property="og:description" content="Sube el chat de tu grupo y recibe su Wrapped en minutos.">
-<meta property="og:image" content="https://landox.net/og.png">
-<meta name="theme-color" content="#0b0b12">
+<meta name="theme-color" content="#121212">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--g:#1ed760;--p:#ff4ecd;--b:#4d7cff;--y:#ffd23f;--bg:#0b0b12;--t:#f4f4f8;--m:#a3a3b5}
-html,body{background:var(--bg);color:var(--t);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+:root{--ink:#121212;--paper:#f5f1e8;--g:#1ed760;--pk:#ff5fa2;--y:#ffd43b;--li:#9d8cff;--or:#ff7a1a;--m:#8a8a8a}
+html,body{background:var(--ink);color:#fff;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100svh;overflow-x:hidden}
-.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:0;pointer-events:none;animation:drift 22s ease-in-out infinite alternate}
-.b1{width:60vmax;height:60vmax;background:var(--p);top:-25vmax;left:-20vmax}
-.b2{width:50vmax;height:50vmax;background:var(--b);bottom:-22vmax;right:-18vmax;animation-duration:28s}
-.b3{width:30vmax;height:30vmax;background:var(--g);top:40%;left:55%;opacity:.25;animation-duration:34s}
-@keyframes drift{to{transform:translate(4vmax,3vmax) scale(1.08)}}
-main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 22px 40px;min-height:100svh;display:flex;flex-direction:column}
-.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--m)}
-.logo{font-weight:800;color:var(--t);letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--g);box-shadow:0 0 14px var(--g)}
-.lang{background:none;border:1px solid #ffffff2a;color:var(--m);border-radius:99px;padding:5px 11px;font:inherit;cursor:pointer}
-h1{font-size:clamp(44px,13vw,68px);line-height:.95;letter-spacing:-.045em;font-weight:900;margin:44px 0 16px}
-h1 span{background:linear-gradient(90deg,var(--g),var(--y),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:18px;color:#d6d6e2;max-width:30ch}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 30px}
-.chip{font-size:13px;padding:7px 12px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff1c}
-.card{background:#15151f;border:1px solid #ffffff17;border-radius:24px;padding:22px}
-.drop{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;border:2px dashed #ffffff30;border-radius:18px;padding:26px 16px;cursor:pointer;transition:.2s}
-.drop.on,.drop:hover{border-color:var(--g);background:#1ed76010}
-.drop b{font-size:19px}
-.drop small{color:var(--m)}
-.go{display:block;width:100%;margin-top:14px;background:var(--g);color:#05210f;border:0;border-radius:99px;padding:16px 12px;font-family:inherit;font-weight:800;font-size:16px;line-height:1.15;cursor:pointer;transition:transform .15s;white-space:nowrap}
+main{max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 36px}
+.bar{display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:-.02em}
+.bar a{color:#fff;text-decoration:none;font-weight:700;font-size:14px;opacity:.75}
+.lang{background:none;border:0;color:#fff;opacity:.6;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.hero{margin:26px 0 8px;position:relative}
+.blk{display:inline-block;color:var(--ink);font-weight:900;letter-spacing:-.05em;line-height:.88;padding:.08em .18em .12em;font-size:clamp(52px,17vw,84px)}
+.b1{background:var(--g);transform:rotate(-2deg)}
+.b2{background:var(--pk);transform:rotate(1.5deg) translateX(14%)}
+.b3{background:var(--y);transform:rotate(-1deg)}
+.hero .row{display:block;margin:2px 0}
+.lead{margin:22px 0 0;font-size:18px;color:#d9d9d9;max-width:32ch}
+.sample{margin:30px 0 8px;display:flex;gap:12px;align-items:stretch}
+.aw{flex:1;background:var(--li);color:var(--ink);border-radius:18px;padding:16px 16px 14px;transform:rotate(-2.5deg);box-shadow:6px 6px 0 #000}
+.aw small,.qs small{font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.aw b{display:block;font-size:24px;line-height:1;letter-spacing:-.03em;margin:6px 0 8px}
+.aw p{font-size:13px;font-weight:600}
+.aw .n{display:inline-block;margin-top:10px;background:var(--ink);color:#fff;font-weight:800;font-size:12px;border-radius:99px;padding:4px 10px}
+.qs{flex:.8;background:var(--or);color:var(--ink);border-radius:18px;padding:14px;transform:rotate(3deg);box-shadow:6px 6px 0 #000;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.qs q{font-weight:800;font-size:16px;line-height:1.15;quotes:"«" "»"}
+.qs span{font-size:12px;font-weight:700}
+.cap{font-size:12px;color:var(--m);margin:14px 0 0;text-align:center}
+.up{margin:28px 0 0;background:var(--paper);color:var(--ink);border-radius:22px;padding:20px;position:relative;overflow:hidden}
+.up h2{font-size:24px;letter-spacing:-.03em;line-height:1.05;margin-bottom:12px}
+.steps{list-style:none;counter-reset:s;margin:0 0 16px}
+.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0;font-size:15px}
+.steps li:before{content:counter(s);flex:0 0 22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-weight:800;font-size:12px;margin-top:1px}
+.steps em{font-style:normal;font-weight:800}
+.go{display:block;width:100%;border:0;border-radius:99px;padding:17px 14px;font-family:inherit;font-weight:900;font-size:17px;letter-spacing:-.01em;cursor:pointer;text-align:center;text-decoration:none;transition:transform .12s;white-space:nowrap}
 .go:active{transform:scale(.97)}
-.go.alt{background:#ffffff14;color:var(--t)}
-.how{margin:26px 0 0;counter-reset:s}
-.how li{list-style:none;counter-increment:s;display:flex;gap:12px;padding:10px 0;color:#d6d6e2}
-.how li:before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:#ffffff14;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--t)}
-.how em{font-style:normal;color:var(--t);font-weight:600}
-.safe{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:14px;color:var(--m)}
-.safe svg{flex:0 0 18px;margin-top:2px}
-.steps{display:flex;flex-direction:column;gap:12px;margin:8px 0 4px}
-.st{display:flex;align-items:center;gap:12px;color:var(--m);transition:color .3s}
-.st i{width:22px;height:22px;border-radius:50%;border:2px solid #ffffff30;flex:0 0 22px;position:relative}
-.st.now{color:var(--t)}.st.now i{border-color:var(--g);border-top-color:transparent;animation:spin .9s linear infinite}
-.st.ok{color:var(--t)}.st.ok i{background:var(--g);border-color:var(--g)}
-.st.ok i:after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #05210f;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.go.main{background:var(--g);color:var(--ink);box-shadow:0 4px 0 #0c8a3c}
+.go.dark{background:var(--ink);color:#fff}
+.priv{font-size:13px;color:#555;margin-top:12px;text-align:center}
+.up.on{outline:3px dashed var(--g);outline-offset:4px}
+.cr{margin:18px 0 0;padding:16px 18px;border-radius:18px;background:#1d1d1d}
+.cr .t{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.cr .t span:last-child{color:var(--g)}
+.track{height:12px;border-radius:99px;background:#333;margin:10px 0 6px;overflow:hidden}
+.track div{height:100%;width:100%;background:var(--g);border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.cr small{color:var(--m);font-size:12px}
+.cr.out .track div{background:#e0245e}.cr.out .t span:last-child{color:#e0245e}
+.stamp{position:absolute;inset:0;display:none;place-items:center;align-content:center;background:#f5f1e8eb;z-index:2;text-align:center;padding:20px}
+.up.out .stamp{display:grid}
+.stamp div{border:5px solid #e0245e;color:#e0245e;font-weight:900;font-size:34px;letter-spacing:.02em;line-height:1;padding:12px 16px;border-radius:10px;transform:rotate(-8deg);text-transform:uppercase}
+.stamp p{margin-top:22px;font-weight:700;color:var(--ink)}
+.stamp a{color:var(--ink);font-weight:900}
+.note{margin:30px 0 0;display:flex;gap:10px;align-items:flex-end}
+.av{flex:0 0 38px;height:38px;border-radius:50%;background:var(--y);color:var(--ink);display:grid;place-items:center;font-weight:900}
+.bub{background:#1f2c34;border-radius:16px 16px 16px 4px;padding:12px 14px 8px;font-size:15px;color:#e9edef}
+.bub b{color:var(--pk);font-size:13px;display:block;margin-bottom:4px}
+.bub p+p{margin-top:8px}
+.bub .tm{display:block;text-align:right;font-size:11px;color:#53bdeb;margin-top:4px}
+.xbtn{display:inline-flex;align-items:center;gap:8px;margin:14px 0 0 48px;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;padding:9px 14px;border-radius:99px}
+.panel{margin-top:34px;background:var(--paper);color:var(--ink);border-radius:22px;padding:22px}
+.panel h2{font-size:30px;letter-spacing:-.04em;line-height:1;margin-bottom:8px}
+.mut{color:#555;font-size:14px}
+.warn{margin:14px 0 0;background:var(--y);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
+.prog{display:flex;flex-direction:column;gap:11px;margin:16px 0 4px}
+.st{display:flex;align-items:center;gap:10px;color:#999;font-weight:600}
+.st i{width:20px;height:20px;border-radius:50%;border:2.5px solid #ccc;flex:0 0 20px;position:relative}
+.st.now{color:var(--ink)}.st.now i{border-color:var(--ink);border-top-color:transparent;animation:spin .8s linear infinite}
+.st.ok{color:var(--ink)}.st.ok i{background:var(--g);border-color:var(--g)}
+.st.ok i:after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 @keyframes spin{to{transform:rotate(360deg)}}
-.big{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.05;margin-bottom:8px}
-.mut{color:var(--m);font-size:14px}
-.bar{height:6px;border-radius:9px;background:#ffffff14;overflow:hidden;margin:14px 0 4px}.bar div{height:100%;width:0;background:var(--g);transition:width .3s}
-.row{display:flex;gap:10px}.row .go{flex:1}
-.err{color:#ff8a8a}
-footer{margin-top:auto;padding-top:34px;display:flex;justify-content:center;gap:10px;align-items:center;font-size:13px;color:var(--m)}
-footer a{color:var(--t);text-decoration:none;font-weight:700}
-.x{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:#ffffff12}
+.upbar{height:8px;border-radius:9px;background:#ddd;overflow:hidden;margin:14px 0 0}.upbar div{height:100%;width:0;background:var(--ink);transition:width .3s}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.btns .two{display:flex;gap:10px}.btns .two .go{flex:1}
+.err{color:#c0123c;font-weight:700;margin:6px 0 14px}
 [hidden]{display:none!important}
-.fade{animation:in .5s cubic-bezier(.2,.8,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.in{animation:in .45s cubic-bezier(.2,.8,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(12px)}}
 </style>
 </head>
 <body>
-<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <main>
-  <div class="top"><div class="logo"><span class="dot"></span>Group Wrapped</div><button class="lang" id="lang">EN</button></div>
+  <div class="bar"><span>Group Wrapped</span><span><button class="lang" id="lang">EN</button> · <a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a></span></div>
 
-  <section id="home" class="fade">
-    <h1 data-t="h1"></h1>
+  <section id="home" class="in">
+    <div class="hero">
+      <span class="row"><span class="blk b1" data-t="h1"></span></span>
+      <span class="row"><span class="blk b2" data-t="h2"></span></span>
+      <span class="row"><span class="blk b3">Wrapped.</span></span>
+    </div>
     <p class="lead" data-t="lead"></p>
-    <div class="chips"><span class="chip" data-t="c1"></span><span class="chip" data-t="c2"></span><span class="chip" data-t="c3"></span><span class="chip" data-t="c4"></span></div>
-    <div class="card">
-      <label class="drop" id="drop"><input type="file" id="file" accept=".zip,.txt,application/zip,text/plain" hidden>
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1ed760" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-        <b data-t="drop"></b><small data-t="dropS"></small></label>
-      <ol class="how"><li><span data-t="s1"></span></li><li><span data-t="s2"></span></li><li><span data-t="s3"></span></li></ol>
-      <div class="safe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1ed760" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span data-t="safe"></span></div>
+
+    <div class="sample" aria-hidden="true">
+      <div class="aw"><small data-t="awK"></small><b data-t="awT"></b><p data-t="awP"></p><span class="n">Rodrigo</span></div>
+      <div class="qs"><small data-t="qsK"></small><q data-t="qsQ"></q><span>¿Rodrigo, Vale, Seba o Cami?</span></div>
     </div>
+    <p class="cap" data-t="cap"></p>
+
+    <div class="up" id="up">
+      <h2 data-t="upT"></h2>
+      <ol class="steps"><li><span data-t="s1"></span></li><li><span data-t="s2"></span></li><li><span data-t="s3"></span></li></ol>
+      <label class="go main"><input type="file" id="file" accept=".zip,.txt,application/zip,text/plain" hidden><span data-t="pick"></span></label>
+      <p class="priv" data-t="priv"></p>
+      <div class="stamp"><div>Out of<br>credits</div><p><span data-t="outP"></span><br><a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a></p></div>
+    </div>
+
+    <div class="cr" id="cr"><div class="t"><span data-t="crT"></span><span id="crN">$100 / $100</span></div><div class="track"><div id="crBar"></div></div><small data-t="crS"></small></div>
+
+    <div class="note">
+      <div class="av">D</div>
+      <div class="bub"><b>Dimitri</b><span data-t="note"></span><span class="tm">✓✓</span></div>
+    </div>
+    <a class="xbtn" href="https://x.com/DMTmain" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3zm-1.2 18h1.9L7.1 3.9H5.1z"/></svg><span data-t="follow"></span></a>
   </section>
 
-  <section id="wait" class="fade" hidden>
-    <div class="card" style="margin-top:48px">
-      <div class="big" data-t="wT"></div>
+  <section id="wait" hidden>
+    <div class="panel in">
+      <h2 data-t="wT"></h2>
       <p class="mut" id="wSub"></p>
-      <div class="bar" id="upBar"><div></div></div>
-      <div class="steps" id="steps"></div>
-      <p class="mut" style="margin-top:16px" data-t="wLeave"></p>
+      <div class="upbar" id="upBar"><div></div></div>
+      <div class="prog" id="prog"></div>
+      <p class="warn" data-t="warn"></p>
     </div>
   </section>
 
-  <section id="done" class="fade" hidden>
-    <div class="card" style="margin-top:48px">
-      <div class="big" id="dT"></div>
+  <section id="done" hidden>
+    <div class="panel in">
+      <h2 id="dT"></h2>
       <p class="mut" data-t="dSub"></p>
-      <a class="go" id="view" target="_blank" rel="noopener" data-t="view" style="text-align:center;text-decoration:none"></a>
-      <div class="row"><a class="go alt" id="wa" target="_blank" rel="noopener" data-t="wa" style="text-align:center;text-decoration:none"></a><button class="go alt" id="copy" data-t="copy"></button></div>
-      <a class="go alt" id="dl" data-t="dl" style="text-align:center;text-decoration:none"></a>
+      <div class="btns">
+        <a class="go main" id="view" target="_blank" rel="noopener" data-t="view"></a>
+        <div class="two"><a class="go dark" id="wa" target="_blank" rel="noopener" data-t="wa"></a><button class="go dark" id="copy" data-t="copy"></button></div>
+        <a class="go dark" id="dl" data-t="dl"></a>
+      </div>
       <p class="mut" style="margin-top:14px" data-t="dKeep"></p>
-      <button class="go alt" id="again" data-t="again" style="margin-top:18px"></button>
+      <p class="warn" data-t="warn2"></p>
     </div>
   </section>
 
-  <section id="fail" class="fade" hidden>
-    <div class="card" style="margin-top:48px">
-      <div class="big" data-t="fT"></div>
+  <section id="fail" hidden>
+    <div class="panel in">
+      <h2 data-t="fT"></h2>
       <p class="err" id="why"></p>
-      <button class="go" id="retry" data-t="again"></button>
+      <button class="go dark" id="retry" data-t="again"></button>
     </div>
   </section>
-
-  <footer><span data-t="foot"></span><a class="x" href="https://x.com/DMTmain" target="_blank" rel="noopener"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3zm-1.2 18h1.9L7.1 3.9H5.1z"/></svg>@DMTmain</a></footer>
 </main>
 <script>
-const API = 'https://group-wrapped.fly.dev';
+const API = 'https://group-wrapped.fly.dev', SHOWN = 100;  // the real budget comes from the server; the page shows it as 100 (rule of three)
 const T = {
   es: {
-    h1: 'El año de tu grupo, <span>Wrapped.</span>', lead: 'Sube el chat de tu grupo de WhatsApp y recibe una historia para ver juntos: quién no se calla, el dúo del año, las frases y un premio para cada uno.',
-    c1: '🏆 Un premio por persona', c2: '🗣️ ¿Quién lo dijo?', c3: '🎵 Con música', c4: '🌎 En el idioma de tu grupo',
-    drop: 'Sube el chat', dropS: 'El .zip o .txt que exporta WhatsApp',
-    s1: 'En WhatsApp abre el grupo → toca su nombre → <em>Exportar chat</em> → <em>Sin archivos</em>.', s2: 'Guárdalo en tu cel y súbelo aquí.', s3: 'En unos 5 minutos tienes tu Wrapped: un link para el grupo y el archivo .html.',
-    safe: 'No guardamos tu chat: una IA lo lee una vez para escribir tu Wrapped y se borra apenas termina. El link de tu Wrapped dura 7 días.',
-    wT: 'Haciendo su Wrapped…', wLeave: 'Puedes dejar esta página abierta o volver luego con el mismo link.',
-    up: 'Subiendo el chat', read: 'Leyendo el chat', count: 'Contando los mensajes', write: 'Escribiendo los chistes y los premios (lo más largo)', check: 'Revisando cada frase, palabra por palabra', build: 'Poniendo la música',
-    queue: (n) => n > 1 ? 'Hay ' + (n - 1) + ' grupo' + (n > 2 ? 's' : '') + ' antes que el tuyo.' : 'Es el siguiente.',
+    h1: 'Tu grupo.', h2: 'Su año.', lead: 'Sube el chat de tu grupo de WhatsApp y te devuelvo una historia para ver juntos: quién no se calla, el dúo del año, las frases, y un premio para cada uno.',
+    awK: 'Premio', awT: 'Fantasma Oficial', awP: 'Aparece una vez al mes, deja un sticker y desaparece.', qsK: '¿Quién lo dijo?', qsQ: 'ya llego, estoy a 5', cap: 'Así se ve (grupo inventado). El tuyo sale con sus chistes de verdad.',
+    upT: 'Hazlo en 3 pasos', s1: 'En WhatsApp abre el grupo → toca su nombre → <em>Exportar chat</em> → <em>Sin archivos</em>.', s2: 'Guárdalo en tu cel.', s3: 'Súbelo aquí y espera unos 3 minutos.',
+    pick: 'Subir el chat', priv: 'No guardo tu chat (no me interesa, gracias). Una IA lo lee una vez, escribe tu Wrapped y se borra. Tu link dura 7 días.',
+    outP: 'Se acabaron. Molésteme por X:', crT: 'Créditos que quedan', crS: 'Se actualiza en vivo. Cuando llegue a 0, se acabó.',
+    note: '<p>Gente, les he puesto $100 en créditos para que lo usen. Si se acaban, rip.</p><p>Traten de usarlo solo una vez (dejen para los demás). Molésteme por X si quieren, compártanlo, ¡ojalá les guste!</p><p>Y aprovecho para desearles feliz Navidad y feliz año nuevo.</p>',
+    follow: 'Sígueme en X · se aprecia, gracias',
+    wT: 'Haciendo su Wrapped…', warn: 'No cierres ni recargues esta pestaña: no hay login, así que si la cierras pierdes tu Wrapped.', warn2: 'Guarda el link o descarga el .html antes de cerrar esta pestaña.',
+    up: 'Subiendo el chat', read: 'Leyendo el chat', count: 'Contando los mensajes', write: 'Escribiendo los chistes y los premios (lo más largo)', check: 'Revisando cada frase, palabra por palabra', build: 'Poniéndole música',
+    queue: (n) => n > 1 ? 'Hay ' + (n - 1) + ' grupo' + (n > 2 ? 's' : '') + ' antes que el tuyo.' : 'Eres el siguiente.',
     sub: (p, m, y) => m ? m.toLocaleString('es') + ' mensajes de ' + p + ' personas en ' + y + '.' : '',
-    ready: (t) => t + ', listo.', dSub: 'Míralo, y mándalo al grupo para que lo vean todos.',
+    ready: (t) => t + ', listo.', dSub: 'Míralo y mándalo al grupo para que lo vean todos.',
     view: 'Ver nuestro Wrapped ▶', wa: 'Mandar al grupo', copy: 'Copiar link', copied: '¡Copiado!', dl: 'Descargar el .html',
-    dKeep: 'El link dura 7 días. El .html es tuyo para siempre (ábrelo en el navegador).', again: 'Hacer otro grupo',
-    fT: 'No salió esta vez', closed: 'Ahora estamos cerrados. Vuelve en un rato.', big: 'El archivo pesa demasiado. Exporta el chat «Sin archivos».',
-    waText: (t, l) => 'Nuestro Wrapped de ' + t + ' 👀 ' + l, foot: 'Hecho por'
+    dKeep: 'El link dura 7 días. El .html es tuyo para siempre (ábrelo en el navegador).', again: 'Volver',
+    fT: 'No salió esta vez', closed: 'No pude conectar. Prueba en un rato.', big: 'El archivo pesa demasiado. Exporta el chat «Sin archivos».',
+    waText: (t, l) => 'Nuestro Wrapped de ' + t + ' 👀 ' + l
   },
   en: {
-    h1: 'Your group’s year, <span>Wrapped.</span>', lead: 'Upload your WhatsApp group chat and get a story to watch together: who never shuts up, the duo of the year, the quotes, and an award for everyone.',
-    c1: '🏆 An award each', c2: '🗣️ Who said it?', c3: '🎵 With music', c4: '🌎 In your group’s language',
-    drop: 'Upload the chat', dropS: 'The .zip or .txt WhatsApp exports',
-    s1: 'In WhatsApp open the group → tap its name → <em>Export chat</em> → <em>Without media</em>.', s2: 'Save it on your phone and upload it here.', s3: 'In about 5 minutes you get your Wrapped: a link for the group and the .html file.',
-    safe: 'We don’t keep your chat: an AI reads it once to write your Wrapped and it is deleted as soon as it’s done. Your Wrapped’s link lasts 7 days.',
-    wT: 'Making your Wrapped…', wLeave: 'Keep this page open or come back later with the same link.',
+    h1: 'Your group.', h2: 'Its year.', lead: 'Upload your WhatsApp group chat and get back a story to watch together: who never shuts up, the duo of the year, the quotes, and an award for everyone.',
+    awK: 'Award', awT: 'Official Ghost', awP: 'Shows up once a month, drops a sticker and vanishes.', qsK: 'Who said it?', qsQ: 'omw, 5 min away', cap: 'This is how it looks (made-up group). Yours comes with your real jokes.',
+    upT: '3 steps', s1: 'In WhatsApp open the group → tap its name → <em>Export chat</em> → <em>Without media</em>.', s2: 'Save it on your phone.', s3: 'Upload it here and wait about 3 minutes.',
+    pick: 'Upload the chat', priv: 'I don’t keep your chat (not interested, thanks). An AI reads it once, writes your Wrapped and it’s deleted. Your link lasts 7 days.',
+    outP: 'They’re gone. Bug me on X:', crT: 'Credits left', crS: 'Updates live. When it hits 0, that’s it.',
+    note: '<p>Hey people, I put $100 in credits for you to use. When they run out, rip.</p><p>Try to use it only once (leave some for the rest). Bug me on X if you want, share it, hope you like it!</p><p>And merry Christmas and happy new year.</p>',
+    follow: 'Follow me on X · appreciated, thanks',
+    wT: 'Making your Wrapped…', warn: 'Don’t close or reload this tab: there’s no login, so if you close it your Wrapped is lost.', warn2: 'Save the link or download the .html before closing this tab.',
     up: 'Uploading the chat', read: 'Reading the chat', count: 'Counting the messages', write: 'Writing the jokes and awards (the long part)', check: 'Checking every quote, word for word', build: 'Adding the music',
     queue: (n) => n > 1 ? (n - 1) + ' group' + (n > 2 ? 's' : '') + ' ahead of yours.' : 'You’re next.',
     sub: (p, m, y) => m ? m.toLocaleString('en') + ' messages from ' + p + ' people in ' + y + '.' : '',
     ready: (t) => t + ' is ready.', dSub: 'Watch it, then send it to the group so everyone sees it.',
     view: 'Watch our Wrapped ▶', wa: 'Send to group', copy: 'Copy link', copied: 'Copied!', dl: 'Download the .html',
-    dKeep: 'The link lasts 7 days. The .html is yours forever (open it in a browser).', again: 'Do another group',
-    fT: 'It didn’t work this time', closed: 'We’re closed right now. Come back in a while.', big: 'The file is too big. Export the chat “Without media”.',
-    waText: (t, l) => 'Our ' + t + ' Wrapped 👀 ' + l, foot: 'Made by'
+    dKeep: 'The link lasts 7 days. The .html is yours forever (open it in a browser).', again: 'Back',
+    fT: 'It didn’t work this time', closed: 'Couldn’t connect. Try again in a bit.', big: 'The file is too big. Export the chat “Without media”.',
+    waText: (t, l) => 'Our ' + t + ' Wrapped 👀 ' + l
   }
 };
-let L = (localStorage.lang || navigator.language || 'es').slice(0, 2) === 'es' ? 'es' : 'en', last = null, job = null, timer = null;
+let L = localStorage.lang === 'en' ? 'en' : 'es', last = null, job = null, timer = null, out = false;
 const $ = (id) => document.getElementById(id), t = (k) => T[L][k];
 function paint() {
   document.documentElement.lang = L; $('lang').textContent = L === 'es' ? 'EN' : 'ES';
@@ -157,16 +200,26 @@ function paint() {
 }
 $('lang').onclick = () => { L = L === 'es' ? 'en' : 'es'; localStorage.lang = L; paint(); };
 function screen(id) { for (const s of ['home', 'wait', 'done', 'fail']) $(s).hidden = s !== id; window.scrollTo(0, 0); }
+// credits: the server counts what each Wrapped really cost; (budget - spent) / budget × 100 is what the bar shows
+function credits() {
+  fetch(API + '/api/ping').then((r) => r.json()).then((v) => {
+    const left = Math.max(0, (v.budget - v.spent) / v.budget * SHOWN);
+    $('crN').textContent = '$' + Math.floor(left) + ' / $' + SHOWN;
+    $('crBar').style.width = (left / SHOWN * 100) + '%';
+    out = !v.open; $('up').classList.toggle('out', out); $('cr').classList.toggle('out', out);
+  }).catch(() => {});
+}
+credits(); setInterval(credits, 15000);
 const ORDER = ['up', 'read', 'count', 'write', 'check', 'build'];
 function steps(now) {
   const k = ORDER.indexOf(now);
-  $('steps').innerHTML = ORDER.map((s, i) => '<div class="st ' + (i < k ? 'ok' : i === k ? 'now' : '') + '"><i></i>' + t(s) + '</div>').join('');
+  $('prog').innerHTML = ORDER.map((s, i) => '<div class="st ' + (i < k ? 'ok' : i === k ? 'now' : '') + '"><i></i>' + t(s) + '</div>').join('');
 }
-function fail(why) { last = null; clearTimeout(timer); screen('fail'); $('why').textContent = why; history.replaceState(null, '', location.pathname); }
+function fail(why) { last = null; clearTimeout(timer); screen('fail'); $('why').textContent = why; history.replaceState(null, '', location.pathname); credits(); }
 function show(v) {
   last = v;
   if (v.state === 'done') {
-    clearTimeout(timer); screen('done');
+    clearTimeout(timer); screen('done'); credits();
     $('dT').textContent = t('ready')(v.title || 'Wrapped');
     $('view').href = v.link; $('dl').href = v.file;
     $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(t('waText')(v.title || '', v.link));
@@ -183,7 +236,7 @@ function poll() {
     .catch(() => { timer = setTimeout(poll, 6000); });
 }
 function send(f) {
-  if (!f) return;
+  if (!f || out) return;
   if (f.size > 60 * 1024 * 1024) return fail(t('big'));
   screen('wait'); $('upBar').hidden = false; steps('up'); $('wSub').textContent = f.name;
   const x = new XMLHttpRequest();
@@ -191,18 +244,19 @@ function send(f) {
   x.upload.onprogress = (e) => { if (e.lengthComputable) $('upBar').firstChild.style.width = (e.loaded / e.total * 100) + '%'; };
   x.onload = () => {
     let v = {}; try { v = JSON.parse(x.responseText); } catch (e) {}
-    if (x.status !== 200 || !v.id) return fail(v.why || t('closed'));
+    if (x.status !== 200 || !v.id) { if (v.out) credits(); return fail(v.why || t('closed')); }
     job = v.id; history.replaceState(null, '', '#' + job); show({ state: 'queued', pos: v.pos }); poll();
   };
   x.onerror = () => fail(t('closed'));
   x.send(f);
 }
 $('file').onchange = (e) => send(e.target.files[0]);
-const d = $('drop');
+const d = $('up');
 ['dragenter', 'dragover'].forEach((n) => d.addEventListener(n, (e) => { e.preventDefault(); d.classList.add('on'); }));
 ['dragleave', 'drop'].forEach((n) => d.addEventListener(n, (e) => { e.preventDefault(); d.classList.remove('on'); }));
 d.addEventListener('drop', (e) => send(e.dataTransfer.files[0]));
-$('again').onclick = $('retry').onclick = () => { last = null; job = null; history.replaceState(null, '', location.pathname); $('file').value = ''; screen('home'); };
+window.addEventListener('beforeunload', (e) => { if (!$('wait').hidden) { e.preventDefault(); e.returnValue = ''; } });  // the browser asks before leaving mid-job
+$('retry').onclick = () => { last = null; job = null; history.replaceState(null, '', location.pathname); $('file').value = ''; screen('home'); };
 paint();
 if (/^#[0-9a-f]{12}$/.test(location.hash)) { job = location.hash.slice(1); screen('wait'); steps('read'); poll(); }
 </script>
