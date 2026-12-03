@@ -8,6 +8,7 @@
 <meta property="og:title" content="WhatsApp Group Wrapped">
 <meta property="og:description" content="El año de tu grupo de WhatsApp, Wrapped.">
 <meta name="theme-color" content="#0c0c11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23a39bff%22/%3E%3C/svg%3E">
 <link rel="preload" href="display.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"WD";src:url(display.woff2) format("woff2");font-weight:200 900;font-display:swap}
@@ -81,6 +82,7 @@ h1{color:var(--ac);font-size:clamp(46px,14.5vw,76px);margin-top:10px}
 .ghost{background:#ffffff14;color:var(--t);border:0;border-radius:99px;padding:12px 20px;font-family:inherit;font-weight:600;font-size:14px;line-height:1;cursor:pointer;text-decoration:none}
 .err{margin-top:14px;color:#ff8aa0;max-width:32ch}
 [hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .in{animation:in .6s cubic-bezier(.2,.8,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(14px)}}
 </style>
 </head>
@@ -93,7 +95,7 @@ h1{color:var(--ac);font-size:clamp(46px,14.5vw,76px);margin-top:10px}
     <span class="wa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.8.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>WhatsApp</span>
     <h1 class="D"><span data-t="h1"></span><span class="year" data-t="yr"></span></h1>
     <span class="rule" data-t="rule"></span>
-    <label class="pill" id="pick"><input type="file" id="file" accept=".zip,.txt,application/zip,text/plain" hidden><span data-t="pick"></span></label>
+    <label class="pill" id="pick" for="file"><span data-t="pick"></span></label><input type="file" id="file" class="vh" accept=".zip,.txt,application/zip,text/plain">
     <p class="how" data-t="how"></p>
   </section>
   <aside class="side">
@@ -137,7 +139,7 @@ const T = {
   es: {
     h1: 'Group Wrapped', yr: 'del año', rule: 'Solo grupos · no suban chats de 1 persona, pls',
     pick: 'Subir el chat del grupo', how: 'En WhatsApp: el grupo → su nombre → <b>Exportar chat</b> → <b>Sin archivos</b>. Listo en unos 3 minutos.',
-    crU: 'de $100 en créditos', crS: 'en vivo · cuando llegue a 0, se acabó', outS: 'se acabaron · molésteme por X',
+    crU: 'de $100 en créditos', crS: 'cada grupo me cuesta ~$2 · en vivo', outS: 'se acabaron · molésteme por X',
     note: '<span>Gente, les puse $100 en créditos para que lo usen. Úsenlo una vez, dejen para los demás.</span><span>Molésteme por <a href="https://x.com/DMTmain" target="_blank" rel="noopener">X</a> si se acabaron los créditos o si les gustó, y yo feliz de ayudarlos.</span><span>Y aprovecho para desearles feliz Navidad y año nuevo.</span><span class="from">— Dimitri · <a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a> (se aprecia el follow)</span>',
     priv: '<b>No guardo tu chat</b> (no me interesa, gracias). Se lee una vez y se borra.',
     wT: 'Haciendo su Wrapped', warn: 'No cierres ni recargues esta pestaña: no hay login.', warn2: 'Guarda el link o descarga el .html antes de cerrar.',
@@ -151,7 +153,7 @@ const T = {
   en: {
     h1: 'Group Wrapped', yr: 'of the year', rule: 'Groups only · no 1-on-1 chats, pls',
     pick: 'Upload the group chat', how: 'In WhatsApp: the group → its name → <b>Export chat</b> → <b>Without media</b>. Ready in about 3 minutes.',
-    crU: 'of $100 in credits', crS: 'live · when it hits 0, that’s it', outS: 'they’re gone · bug me on X',
+    crU: 'of $100 in credits', crS: 'each group costs me ~$2 · live', outS: 'they’re gone · bug me on X',
     note: '<span>Hey people, I put $100 in credits for you. Use it once, leave some for the rest.</span><span>Bug me on <a href="https://x.com/DMTmain" target="_blank" rel="noopener">X</a> if the credits ran out or if you liked it, happy to help.</span><span>And merry Christmas and happy new year.</span><span class="from">— Dimitri · <a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a> (follows appreciated)</span>',
     priv: '<b>I don’t keep your chat</b> (not interested, thanks). It’s read once and deleted.',
     wT: 'Making your Wrapped', warn: 'Don’t close or reload this tab: there’s no login.', warn2: 'Save the link or download the .html before closing.',
@@ -225,7 +227,7 @@ function send(f) {
   x.onerror = () => fail(t('closed'));
   x.send(f);
 }
-$('file').onchange = (e) => send(e.target.files[0]);
+$('file').onchange = (e) => { send(e.target.files[0]); e.target.value = ''; };  // cleared, so the same file can be picked again
 ['dragover', 'drop'].forEach((n) => document.addEventListener(n, (e) => { e.preventDefault(); if (n === 'drop' && !$('home').hidden) send(e.dataTransfer.files[0]); }));
 window.addEventListener('beforeunload', (e) => { if (!$('wait').hidden) { e.preventDefault(); e.returnValue = ''; } });
 $('retry').onclick = () => { last = null; job = null; history.replaceState(null, '', location.pathname); $('file').value = ''; screen('home'); };
