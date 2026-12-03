@@ -30,7 +30,7 @@ h1{color:var(--ac);font-size:clamp(46px,14.5vw,76px);margin-top:10px}
 .rule{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:12.5px;font-weight:600;color:#c9c9d6;background:#ffffff12;border-radius:99px;padding:6px 12px}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;background:#fff;color:#000;border:0;border-radius:99px;padding:15px 30px;font-family:inherit;font-weight:800;font-size:16px;line-height:1;cursor:pointer;text-decoration:none;transition:transform .12s}
 .pill:hover{transform:scale(1.03)}.pill:active{transform:scale(.96)}
-.how{margin-top:12px;font-size:12.5px;color:var(--m);max-width:34ch}
+.how{margin-top:12px;font-size:12.5px;color:var(--m);max-width:36ch;line-height:1.5}
 .how b{color:#c9c9d6;font-weight:600}
 .home{position:relative;z-index:1;height:100svh;min-height:600px;display:flex;flex-direction:column;padding:max(44px,calc(env(safe-area-inset-top) + 30px)) 22px max(18px,env(safe-area-inset-bottom))}
 .hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -52,7 +52,7 @@ h1{color:var(--ac);font-size:clamp(46px,14.5vw,76px);margin-top:10px}
 .safe b{color:#d7d7e2;font-weight:700}
 .glow.b{bottom:-118vmax}
 .msg{text-align:center;font-size:12.5px;color:#c4c4d0}.msg span+span{margin-top:3px}.safe{justify-content:center;text-align:left}
-@media (max-height:720px){h1{font-size:clamp(40px,12vw,56px)}.how{display:none}.pill{margin-top:16px}.rule{margin-top:12px}}
+@media (max-height:720px){h1{font-size:clamp(36px,11vw,50px);margin-top:6px}.pill{margin-top:12px;padding:13px 26px}.rule{margin-top:10px}.how{margin-top:10px}.side{gap:9px}.num{font-size:34px}.msg{font-size:12px;line-height:1.4}.home{padding-top:max(38px,calc(env(safe-area-inset-top) + 24px))}}
 @media (min-width:900px){
   .home{flex-direction:row;align-items:center;gap:7vw;max-width:1240px;margin:0 auto;padding:0 6vw}
   .hero{align-items:flex-start;text-align:left}
@@ -138,7 +138,7 @@ const API = 'https://group-wrapped.fly.dev', SHOWN = 100;  // the real budget co
 const T = {
   es: {
     h1: 'Group Wrapped', yr: 'del año', rule: 'Solo grupos · no suban chats de 1 persona, pls',
-    pick: 'Subir el chat del grupo', how: 'En WhatsApp: el grupo → su nombre → <b>Exportar chat</b> → <b>Sin archivos</b>. Listo en unos 3 minutos.',
+    pick: 'Subir el chat del grupo', how: 'En WhatsApp: abre el grupo → toca su nombre → <b>Exportar chat</b> → <b>Sin archivos</b> → <b>Guardar en Archivos</b>. Luego toca el botón y elígelo. Listo en ~3 min.',
     crU: 'de $100 en créditos', crS: 'cada grupo me cuesta ~$2 · en vivo', outS: 'se acabaron · molésteme por X',
     note: '<span>Gente, les puse $100 en créditos para que lo usen. Úsenlo una vez, dejen para los demás.</span><span>Molésteme por <a href="https://x.com/DMTmain" target="_blank" rel="noopener">X</a> si se acabaron los créditos o si les gustó, y yo feliz de ayudarlos.</span><span>Y aprovecho para desearles feliz Navidad y año nuevo. Los quiero &lt;3</span><span class="from">— Dimitri · <a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a> (se aprecia el follow)</span>',
     priv: '<b>No guardo tu chat</b> (no me interesa, gracias). Se lee una vez y se borra.',
@@ -152,7 +152,7 @@ const T = {
   },
   en: {
     h1: 'Group Wrapped', yr: 'of the year', rule: 'Groups only · no 1-on-1 chats, pls',
-    pick: 'Upload the group chat', how: 'In WhatsApp: the group → its name → <b>Export chat</b> → <b>Without media</b>. Ready in about 3 minutes.',
+    pick: 'Upload the group chat', how: 'In WhatsApp: open the group → tap its name → <b>Export chat</b> → <b>Without media</b> → <b>Save to Files</b>. Then tap the button above and pick it. Ready in ~3 min.',
     crU: 'of $100 in credits', crS: 'each group costs me ~$2 · live', outS: 'they’re gone · bug me on X',
     note: '<span>Hey people, I put $100 in credits for you. Use it once, leave some for the rest.</span><span>Bug me on <a href="https://x.com/DMTmain" target="_blank" rel="noopener">X</a> if the credits ran out or if you liked it, happy to help.</span><span>And merry Christmas and happy new year. Love you all &lt;3</span><span class="from">— Dimitri · <a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a> (follows appreciated)</span>',
     priv: '<b>I don’t keep your chat</b> (not interested, thanks). It’s read once and deleted.',
