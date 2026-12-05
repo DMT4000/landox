@@ -9,9 +9,9 @@
 <meta property="og:description" content="El año de tu grupo de WhatsApp, Wrapped.">
 <meta name="theme-color" content="#0c0c11">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23a39bff%22/%3E%3C/svg%3E">
-<link rel="preload" href="display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../display.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"WD";src:url(display.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"WD";src:url(../display.woff2) format("woff2");font-weight:200 900;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#0c0c11;--ac:#a39bff;--lime:#c8ff5a;--wa:#25d366;--t:#f2f2f5;--m:#8b8b99;--red:#ff5a7a}
 html,body{background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -84,6 +84,381 @@ h1{color:var(--ac);font-size:clamp(46px,14.5vw,76px);margin-top:10px}
 [hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .in{animation:in .6s cubic-bezier(.2,.8,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+/* ---- site/next: the sale. Free = one tap («¿Qué chat es?») and at most three small cards (#story); then what is theirs, in view and locked, and the offer (#offer) ---- */
+.free{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--lime)}
+.paynote{margin-top:12px;font-size:13px;font-weight:700;color:#111;background:var(--lime);border-radius:12px;padding:10px 14px}
+.roxas{margin-top:26px;font-size:12px;color:var(--m);text-decoration:none}
+.roxas b{color:#d7d7e2;font-weight:700}
+.promise{font-size:12px;color:#a9a9b8}.promise a{color:inherit}
+/* the stage: the whole screen on a phone, a phone-shaped card on a computer. A tap goes on, a touch holds, each card stays long enough to read */
+.fs{position:fixed;inset:0;z-index:20;background:#060609;display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ph{position:relative;width:100%;height:100%;overflow:hidden;background:var(--bg);container-type:inline-size}
+@media (min-width:700px) and (min-height:560px){.ph{width:min(430px,50svh);height:min(900px,94svh);border-radius:34px;box-shadow:0 40px 120px #000c,0 0 0 1px #ffffff14}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+/* the one tap before the story */
+.kq{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:28px 24px;background:radial-gradient(120% 70% at 85% 0%,#4a35b8 0%,#17142f 48%,var(--bg) 100%)}
+.kq>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*1ms)}
+.kq .kt{max-width:100%;font-size:13px;font-weight:700;color:#e4e4ec;background:#ffffff1a;border-radius:99px;padding:6px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kq h2{margin-top:16px;font-size:clamp(40px,12.6vw,54px);color:#fff}
+.kos{align-self:stretch;margin-top:24px;display:flex;flex-direction:column;gap:10px}
+.kos button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:62px;padding:0 20px;border:0;border-radius:20px;background:#ffffff17;color:#fff;font:inherit;font-size:19px;font-weight:800;text-align:left;cursor:pointer;transition:transform .12s,background .2s}
+.kos button.on{background:#fff;color:#0a0a0a}
+.kos button:active{transform:scale(.97)}
+.kos svg{flex:none;width:24px;height:24px;color:#6a52ff}
+.kq .kh{margin-top:16px;font-size:13px;color:#a9a9b8}
+/* the free cards play in the product's own player (player.html): its turn, its count-up, its guess, confetti and music. It loads behind the question and takes its place at the tap */
+.fpl{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .45s ease}
+.fpl.on{opacity:1;pointer-events:auto}
+.kq{z-index:2;transition:opacity .4s ease,transform .5s cubic-bezier(.4,0,.2,1)}
+.kq.go{opacity:0;transform:translateY(-22px) scale(.98);pointer-events:none}
+.kq.go .on{animation:kPick .4s ease}
+@keyframes kPick{40%{transform:scale(1.04)}}
+.fs.bye{opacity:0;pointer-events:none;transition:opacity .5s ease}
+/* ---- the wall: what is theirs and locked (cards that can be seen, not opened; a tap leads to the offer), then the offer ---- */
+.offer{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:max(58px,calc(env(safe-area-inset-top) + 46px)) 18px 0}
+.offer .in2{flex:1;width:min(440px,100%);display:flex;flex-direction:column}
+body:has(#offer:not([hidden])) .top{position:absolute}  /* the wall scrolls: the language button stays at its top, not over the cards */
+.offer .a{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*1ms)}
+.wk{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--ac)}
+.wk span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snd{flex:none;display:grid;place-items:center;width:34px;height:34px;margin:-8px 0;border:0;border-radius:50%;background:#ffffff17;color:#fff;cursor:pointer}
+.snd svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wall h1{margin-top:6px;font-size:clamp(30px,9vw,40px);color:var(--t);max-width:11ch}
+.lc{font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.lc:active{transform:scale(.98)}
+.shake .lkx,.lc.shake svg{animation:lcShake .5s ease-in-out 1}
+@keyframes lcShake{20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+/* a locked card is a small game that cannot be finished for free: the phrase and its count, the real names to tap, the answer inside the Wrapped */
+.lqs{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+.lq{display:flex;flex-direction:column;align-items:flex-start;gap:9px;width:100%;padding:13px 14px;border:1px solid #ffffff1f;border-radius:20px;background:linear-gradient(150deg,#ffffff17,#ffffff08);transition:border-color .3s,background .3s}
+.lq.bet{border-color:#c8ff5a73;background:linear-gradient(150deg,#c8ff5a1c,#ffffff08)}
+.lq .lk{display:flex;align-items:center;gap:8px;width:100%;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#ffffffc7}
+.lkx{display:inline-grid;margin-left:auto}
+.lq .lk em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--lime)}
+.lq.bet .lk em,.lq[data-g]:not(.bet) .lr{display:none}
+.lq .lk svg{flex:none;width:14px;height:14px;color:#fff}
+.lq .row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;width:100%}
+.lq .bub{max-width:100%;background:#fff;color:#111;border-radius:16px 16px 16px 5px;padding:7px 13px 8px;font-size:18px;font-weight:700;line-height:1.14;overflow-wrap:anywhere}
+.lq .cnt{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap}
+.lq .n{font-size:30px;line-height:1;color:var(--lime)}
+.lq .u{font-size:14.5px;font-weight:700;color:#e4e4ec}
+.lq .pets{display:flex;gap:6px}
+.lq .pets em{width:58px;height:26px;border-radius:99px;background:linear-gradient(90deg,#ffffff73,#ffffff2e);filter:blur(4px)}
+.los{display:grid;grid-template-columns:repeat(var(--k,2),minmax(0,1fr));gap:6px;width:100%}
+.lo{min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 9px;border:0;border-radius:99px;background:#ffffff1f;color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .25s,opacity .25s,color .25s}
+.lo i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.los.w .lo{gap:7px;font-size:15px}
+.los.n4 .lo{padding:0 4px;font-size:13px}.los.n4 .lo i{display:none}
+.lo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lo:active{transform:scale(.95)}
+.lq.bet .lo{opacity:.4}
+.lq.bet .lo.on{opacity:1;background:#fff;color:#0a0a0a;animation:loPop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes loPop{0%{transform:scale(.88)}55%{transform:scale(1.08)}}
+.lr{display:flex;align-items:center;gap:7px;padding:0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#a9a9b8;text-align:left}
+.lr svg{flex:none;width:14px;height:14px}
+.lr b{margin-left:2px;font-weight:800}
+.lq.bet .lr{font-size:14px;font-weight:800;color:var(--lime);cursor:pointer;animation:rise .5s .12s cubic-bezier(.2,.8,.2,1) both}
+.wl2{margin-top:18px;font-size:13px;font-weight:800;color:#e4e4ec}
+.wl2 small{font-size:12.5px;font-weight:600;color:#a9a9b8}
+.lps{margin-top:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.lps.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lp{display:flex;flex-direction:column;gap:7px;min-width:0;padding:9px 10px 10px;border:0;border-radius:15px;background:#1a1a24;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 34%,#16161f),#14141b)}
+.lp .lab{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lp .lab svg{flex:none;width:13px;height:13px;color:#fff}
+.lp .bl{flex:1;max-width:70%;height:10px;border-radius:5px;background:linear-gradient(90deg,#ffffff66,#ffffff1f);filter:blur(2.5px)}
+.lp .hd{display:flex;align-items:center;gap:6px;min-width:0}
+.lp .av{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#000;background:var(--c)}
+.lp .nm{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lps.duo .lp{padding:12px 13px 13px;gap:9px}.lps.duo .nm{font-size:16px}.lps.duo .av{width:24px;height:24px;font-size:13px}.lps.duo .bl{max-width:60%}
+.wl2.said{color:var(--lime)}
+.lp.pk{box-shadow:0 0 0 2px var(--c)}
+.lss{margin-top:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.lss.n1{grid-template-columns:minmax(0,1fr)}.lss.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ls{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:60px;padding:10px;border:1px solid #ffffff1f;border-radius:15px;background:#ffffff0a;font-size:12.5px;font-weight:800;line-height:1.2;color:#e4e4ec}
+.ls svg{width:13px;height:13px;color:#ffffffb8}
+/* the offer: what is inside THEIR Wrapped (counted by code), one real reaction, the price as the whole group's. On a phone the price and the button stay in view */
+.ins{margin-top:24px;scroll-margin-top:64px}
+.ins .wl2{margin-top:0}
+.tl{margin-top:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tl div{padding:11px 10px 10px;border-radius:15px;background:#ffffff0f;min-width:0}
+.tl b{display:block;font-size:clamp(21px,6.4vw,27px);color:var(--lime)}
+.tl span{display:block;margin-top:5px;font-size:12.5px;font-weight:800;color:#f2f2f5}
+.tl small{display:block;margin-top:1px;font-size:11.5px;line-height:1.25;color:#a9a9b8}
+.rx,.offer .rx{margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}  /* .offer .rx: the first screen's own «.rx{display:none}» further down was hiding the offer's one real reaction */
+.rx p{max-width:94%;background:#1d1d26;border-radius:5px 16px 16px 16px;padding:8px 13px;font-size:15px;line-height:1.3;color:#fff;box-shadow:0 1px 1px #0004}
+.rx small{font-size:11.5px;color:var(--m)}
+.rx .bip i{font-size:0}
+.rx .bip{display:inline-block;margin:0 .12em;padding:.1em .42em .12em;border-radius:99px;background:var(--lime);color:#000;font-size:.62em;font-weight:800;line-height:1;letter-spacing:.04em;vertical-align:.18em;transform:rotate(-4deg);white-space:nowrap}
+.dk{position:sticky;bottom:0;z-index:2;margin:6px -18px 0;padding:28px 18px max(12px,env(safe-area-inset-bottom));background:linear-gradient(#0c0c1100,#0c0c11f5 26px,#0c0c11);text-align:center}
+.dk .pr b{display:block;font-size:19px;font-weight:800;color:#fff}
+.dk .pr span{display:block;margin-top:2px;font-size:12.5px;color:#c9c9d6}
+.dk .buy{width:100%;margin-top:10px}
+.dk .buy.nudge{animation:dkNudge .9s ease-in-out 1}
+@keyframes dkNudge{50%{transform:scale(1.04);box-shadow:0 0 0 8px #c8ff5a59}}
+.dk .promise{margin-top:9px}
+.dk .paynote{margin-top:9px}
+.ft{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 max(24px,env(safe-area-inset-bottom));background:#0c0c11;margin:0 -18px;position:relative;z-index:2}
+.ft .safe{margin:0}
+.ft .back{background:none;border:0;color:var(--m);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+@media (max-height:700px){.dk{padding-top:22px}.dk .pr b{font-size:17px}.dk .buy{margin-top:8px;padding:13px 26px}.lqs{margin-top:12px}.wl2{margin-top:14px}}
+@media (prefers-reduced-motion:reduce){.kq>*,.offer .a,.lq.bet .lr{animation-duration:.01s!important;animation-delay:0s!important}.shake .lkx,.lc.shake svg,.dk .buy.nudge,.lq.bet .lo.on{animation:none}}
+@media (min-width:900px){
+  .offer{justify-content:center;padding-bottom:40px}
+  .offer .in2{flex:none;width:min(1000px,100%);display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:1fr auto auto auto auto 1fr;column-gap:72px}
+  .wall{grid-column:1;grid-row:1/-1;align-self:center}
+  .wall h1{font-size:48px}
+  .lqs{flex-direction:row}.lq{flex:1}
+  .lps{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ins{grid-column:2;grid-row:2;margin-top:0}
+  .rx{grid-column:2;grid-row:3}
+  .dk{grid-column:2;grid-row:4;position:static;margin:22px 0 0;padding:0;background:none;text-align:left}
+  .dk .pr b{font-size:24px}.dk .pr span{font-size:14px}
+  .ft{grid-column:2;grid-row:5;align-items:flex-start;margin:0;padding:12px 0 0;background:none}
+}
+/* ---- ?hero=a|b|b2: a first screen that shows what you get, the price and the proof; without it, nothing changes ---- */
+body.hxon .home{height:auto;min-height:0;display:block;max-width:none;padding:0}
+body.hxon .home>.hero{display:none}
+.hx{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:max(50px,calc(env(safe-area-inset-top) + 40px)) 22px max(20px,env(safe-area-inset-bottom));gap:0}
+.hxt{order:0;display:flex;flex-direction:column;align-items:center}
+.hxt .wa{font-size:13px;gap:6px}.hxt .wa svg{width:16px;height:16px}.hxt .wa b{color:var(--t);font-weight:800}
+.hxh{margin-top:12px;color:var(--t);font-size:clamp(26px,7.4vw,30px);max-width:17ch;line-height:1.02}
+.hxs{margin-top:10px;font-size:16px;font-weight:700;color:var(--lime)}
+.deck{order:1;width:100%;margin-top:16px;position:relative}
+.ej{margin-top:6px;font-size:10.5px;color:var(--m);font-weight:600}
+.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px -26px;padding:2px 22px 30px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cards::-webkit-scrollbar{display:none}
+.cd{flex:0 0 86%;scroll-snap-align:center;position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;text-align:left;color:#fff;box-shadow:0 18px 44px #0008;display:flex;flex-direction:column;gap:10px;min-height:268px;background:linear-gradient(150deg,#7a5cff,#2b2059)}
+.cd:before{content:"";position:absolute;right:-22%;top:-40%;width:70%;aspect-ratio:1;border-radius:50%;background:#b4ff39;opacity:.33;filter:blur(30px)}
+.cd>*{position:relative}
+.cd.n{background:linear-gradient(150deg,#1f6fff,#14214f)}.cd.n:before{background:#ff5a7a}
+.cd.g{background:linear-gradient(150deg,#ff5a7a,#4a1530)}.cd.g:before{background:#ffc85a}
+.cd .lab{font-size:10.5px;font-weight:800;letter-spacing:.14em;opacity:.85}
+.cd .ttl{font-size:clamp(27px,8vw,34px);line-height:1}
+.cd .who{display:flex;align-items:center;gap:10px}
+.cd .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:#0a0a0a;background:#b4ff39;flex:none}
+.cd .nm{font-size:21px}
+.cd .ln{font-size:14.5px;line-height:1.35;opacity:.95}
+.cd .bub{align-self:flex-start;background:#ffffffe6;color:#111;border-radius:14px 14px 14px 4px;padding:7px 11px;font-size:14px;font-weight:600}
+.cd .big{font-size:clamp(40px,12vw,54px);line-height:.95;margin-top:auto}
+.cd .q{font-size:clamp(28px,8.4vw,36px);margin-top:auto}
+.cd .ops{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}
+.cd .ops button{border:0;border-radius:99px;padding:10px 8px;background:#ffffff26;color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.cd .ops button.ok{background:var(--lime);color:#111}.cd.done .ops button:not(.ok){opacity:.35}
+.cd .rv{font-size:13.5px;line-height:1.35;min-height:2.7em}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.deck{display:flex;flex-direction:column;align-items:center}.cards{align-self:stretch}
+.dots button{width:7px;height:7px;border-radius:9px;border:0;padding:0;background:#ffffff40;cursor:pointer;transition:width .2s}
+.dots button.on{width:20px;background:var(--t)}
+#payBack.inhx{order:2;margin-top:14px}
+.hx .pill{order:3;margin-top:16px;width:min(340px,100%);padding:17px 24px;font-size:17px}
+.hxhow{order:4;margin-top:9px;background:none;border:0;color:#c9c9d6;font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tiers{order:5;margin-top:14px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;line-height:1.35;color:#c9c9d6;text-align:left;max-width:340px}
+.tiers p{display:grid;grid-template-columns:auto 1fr;column-gap:8px}
+.tiers b{color:var(--lime);font-weight:800;white-space:nowrap}.tiers p+p b{color:var(--t)}
+.proof{order:6;margin-top:12px;font-size:12.5px;color:var(--m)}.proof b{color:var(--t)}
+.hx.b .hxh{font-size:clamp(38px,11.4vw,56px);max-width:11ch;margin-top:14px}
+.hx.b2 .hxh{font-size:clamp(32px,9.4vw,48px);max-width:13ch}
+.hx.b .deck,.hx.b2 .deck{order:4;margin-top:30px}
+.hx.b .cd,.hx.b2 .cd{flex-basis:76%;min-height:0;padding:14px 15px 13px;gap:7px}
+.hx.b .cd .ttl,.hx.b2 .cd .ttl{font-size:22px}.hx.b .cd .big,.hx.b2 .cd .big{font-size:34px}.hx.b .cd .q,.hx.b2 .cd .q{font-size:24px}
+.hx.b .cd .bub,.hx.b2 .cd .bub{display:none}
+.hx.b .tiers,.hx.b2 .tiers,.hx.b .proof,.hx.b2 .proof{order:5}
+.hx.b .proof,.hx.b2 .proof{order:6}
+body.hxon .side{padding:34px 22px max(40px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto;gap:16px}
+.below{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.below .said{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.below .said span{background:#ffffff12;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:650;color:#e4e4ec}
+.below small{font-size:12px;color:var(--m)}
+.below .prom{font-size:13px;color:#c9c9d6}
+.sheet{position:fixed;inset:0;z-index:30;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.sh{width:min(460px,100%);background:#17171f;border-radius:24px 24px 0 0;padding:18px 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:left;animation:in .35s cubic-bezier(.2,.8,.2,1) both;position:relative}
+.sh h2{font-size:22px;align-self:flex-start}
+.sh .x{position:absolute;right:12px;top:10px;background:none;border:0;color:var(--m);font-size:26px;line-height:1;cursor:pointer;padding:4px 8px}
+.tabs{align-self:flex-start;display:flex;gap:4px;margin-top:12px;background:#ffffff10;border-radius:99px;padding:3px}
+.tabs button{border:0;border-radius:99px;padding:7px 14px;background:none;color:#c9c9d6;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.tabs button.on{background:#fff;color:#000}
+.sh ol{list-style:none;counter-reset:s;margin-top:14px;display:flex;flex-direction:column;gap:12px;width:100%}
+.sh li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:15px;line-height:1.35;color:#e4e4ec}
+.sh li:before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--ac);color:#000;font-weight:800;font-size:14px;display:grid;place-items:center}
+.sh li b{color:#fff}
+.sh .pill{width:100%;margin-top:18px}
+.sh .shn{margin-top:10px;font-size:12px;color:var(--m);text-align:center}
+@media (max-height:740px){.hx{padding-top:max(44px,calc(env(safe-area-inset-top) + 34px))}.hxh{margin-top:8px;font-size:26px}.deck{margin-top:14px}.cd{min-height:236px;padding:15px 16px 14px;gap:8px}.cd .ttl{font-size:27px}.hx .pill{margin-top:12px;padding:15px 22px}.tiers{margin-top:11px}.proof{margin-top:9px}.hx.b .hxh{font-size:38px}.hx.b2 .hxh{font-size:30px}.hx.b .deck,.hx.b2 .deck{margin-top:22px}}
+@media (min-width:900px){
+  .hx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);column-gap:6vw;align-content:center;justify-content:center;justify-items:start;text-align:left;max-width:1240px;margin:0 auto;padding:0 6vw}
+  .hx>*{grid-column:1}
+  .hx .deck,.hx.b .deck,.hx.b2 .deck{grid-column:2;grid-row:1/span 7;align-self:center;margin-top:0}
+  .hxt{align-items:flex-start}.hxt .wa{font-size:16px}
+  .hxh{font-size:clamp(44px,4.4vw,64px);max-width:13ch}
+  .hx.b .hxh{font-size:clamp(56px,5.6vw,84px)}.hx.b2 .hxh{font-size:clamp(46px,4.6vw,68px)}
+  .hxs{font-size:20px}
+  .hx .pill{width:auto;font-size:18px;padding:18px 36px}
+  .tiers{font-size:14px;max-width:440px}.proof{font-size:14px}
+  .cards{margin:0 0 -26px;padding:2px 0 30px}.cd,.hx.b .cd,.hx.b2 .cd{flex-basis:88%;cursor:grab;min-height:340px;padding:26px}
+  .cd .ttl,.hx.b .cd .ttl,.hx.b2 .cd .ttl{font-size:40px}.cd .big,.hx.b .cd .big,.hx.b2 .cd .big{font-size:58px}.cd .q,.hx.b .cd .q,.hx.b2 .cd .q{font-size:40px}.hx.b .cd .bub,.hx.b2 .cd .bub{display:block}
+  .ej{font-size:12px;text-align:center}.dots{gap:8px}.dots button{width:9px;height:9px}.dots button.on{width:26px}
+  .sheet{align-items:center}.sh{border-radius:24px}
+}
+/* ---- ?hero=c: the first screen is alive. The question changes by itself and the real player (player.html) deals the award that answers it ---- */
+.hx.c{position:relative;height:100svh;min-height:560px;justify-content:flex-start;align-items:stretch;text-align:left;padding:max(15px,env(safe-area-inset-top)) 22px max(14px,env(safe-area-inset-bottom))}
+.hx.c>*{position:relative;z-index:1}
+.hx.c .demo{position:absolute;z-index:0;top:0;left:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .45s}
+.hx.c .demo.on{opacity:1}
+.hx.c .deck{display:none}
+.hx.c .hxt{align-items:stretch}
+.hx.c .hxt .wa{align-self:flex-start;margin-left:-5px;padding:5px 11px 5px 7px;border-radius:99px;background:#0c0c11c4;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sb{display:flex;gap:4px;margin-top:13px}
+.sb s{flex:1;height:3px;border-radius:2px;background:#ffffff26;overflow:hidden}
+.sb u{display:block;height:100%;width:0;background:var(--t);border-radius:2px}
+.sb s.done u{width:100%}
+.sb s.now u{animation:sbFill var(--ms,2200ms) linear forwards}
+@keyframes sbFill{from{width:0}to{width:100%}}
+.hx.c .hxh{margin-top:14px;max-width:none;font-size:16px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.stem{display:block;font-size:clamp(19px,5.6vw,23px);color:var(--t)}
+.rot{display:grid;margin-top:5px;color:var(--lime);font-size:var(--fs,38px);line-height:1}
+.ph{grid-area:1/1;display:block}
+.ln{display:block;overflow:hidden;white-space:nowrap;padding:.07em 0 .13em;margin:-.07em 0 -.13em}
+.ln i{display:block;font-style:normal;transform:translateY(115%);animation:lnIn .95s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--k,0) * 140ms + 260ms)}
+.ph.still .ln i{transform:none;animation:none}
+.ph.out .ln i{transform:none;animation:lnOut .45s cubic-bezier(.6,0,1,.7) forwards;animation-delay:calc(var(--k,0) * 70ms)}
+body.held .tb button.on:after,body.held .sb s.now u{animation-play-state:paused}
+@keyframes lnIn{to{transform:none}}
+@keyframes lnOut{to{transform:translateY(-115%)}}
+.cz{order:1;flex:1 1 0;min-height:0;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cz .ej{position:absolute;left:0;bottom:0;margin:0}
+.hx.c .pill{width:100%;margin-top:10px}
+.hx.c .hxhow{align-self:flex-start}
+.hx.c .tiers{max-width:none;margin-top:12px}
+.hx.c .proof{margin-top:7px}
+.sh li b{background:#ffffff17;border-radius:7px;padding:1px 7px;white-space:nowrap}
+.sh .pill.nudge{animation:nudge 1s ease-in-out 2}
+@keyframes nudge{50%{transform:scale(1.045);box-shadow:0 0 0 7px #c8ff5a55}}
+.below .saidH{margin:0;font-size:15px;font-weight:750;color:var(--t)}
+.below .said{flex-direction:column;align-items:flex-start;gap:6px;width:min(330px,100%);margin:6px auto 4px}
+.below .said span{max-width:88%;text-align:left;background:#1d1d26;border-radius:4px 14px 14px 14px;padding:7px 12px;font-size:14.5px;font-weight:500;color:#fff;box-shadow:0 1px 1px #0004}
+.below .said span:nth-child(even){align-self:flex-end;border-radius:14px 4px 14px 14px;background:#2a2360}
+.bip i{font-size:0}
+.bip{display:inline-block;margin:0 .12em;padding:.1em .42em .12em;border-radius:99px;background:var(--lime);color:#000;font-size:max(12px,.62em);font-weight:800;line-height:1;letter-spacing:.04em;vertical-align:.14em;transform:rotate(-4deg);white-space:nowrap}
+.below .said span.more{display:none}.below.all .said span.more{display:block}
+.below .saidMore{align-self:center;margin-top:2px;background:none;border:0;color:var(--m);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px 8px}.below.all .saidMore{display:none}
+@media (min-width:900px){.below .said{flex-direction:row;flex-wrap:wrap;justify-content:center;width:min(760px,100%)}.below .said span,.below .said span:nth-child(even){align-self:auto;max-width:none}.below .said span.more{display:block}.below .saidMore{display:none}}
+@media (prefers-reduced-motion:reduce){.ln i,.ph.out .ln i{animation:none;transform:none}.ph.out{display:none}}
+/* ---- one screen on a PC (body.one: the moving first screen on a window wide enough for three columns, see board()). Everything the landing has
+   sits on a 1366×768 board that grows with the window and is never taller than it: --u is one board pixel. On a window smaller than the board
+   (a laptop's inner window) the type keeps its size and the board gives up height instead: --bh is its height (650 to 768), --q how much it gave up
+   (0 to 1), --sq what is left of the left column's gaps. No text under 12 px: the small lines stop shrinking there. ---- */
+.val,.howto,.pr1,.tb{display:none}
+.cpl{color:var(--lime);font-weight:700}.cpl:before{content:" · ";color:var(--m)}body.one .cpl:before{content:none}
+body.one .home{display:block;position:relative;height:max(100vh,calc(var(--u)*var(--bh)));min-height:0;max-width:none;margin:0;padding:0;overflow:hidden}
+body.one .hx.c,body.one .side{position:absolute;left:50%;top:50%;width:calc(var(--u)*1366);height:calc(var(--u)*var(--bh));margin:calc(var(--u)*var(--bh)/-2) 0 0 calc(var(--u)*-683);max-width:none;min-height:0}
+body.one .hx.c{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:calc(var(--u)*(58 - 14*var(--q))) 0 calc(var(--u)*(150 - 34*var(--q))) calc(var(--u)*58)}
+body.one .hx.c>*{width:calc(var(--u)*500);flex:none}
+body.one .hx.c .hxt .wa{margin-left:calc(var(--u)*-5);padding:calc(var(--u)*5) calc(var(--u)*12) calc(var(--u)*5) calc(var(--u)*8);gap:calc(var(--u)*7);font-size:calc(var(--u)*15)}
+body.one .hx.c .hxt .wa svg{width:calc(var(--u)*18);height:calc(var(--u)*18)}
+body.one .sb{display:none}
+body.one .hx.c .hxh{margin-top:calc(var(--u)*20*var(--sq))}
+body.one .stem{font-size:calc(var(--u)*33)}
+body.one .rot{margin-top:calc(var(--u)*7)}
+body.one .val{display:block;margin-top:calc(var(--u)*20*var(--sq));max-width:calc(var(--u)*455);font-size:calc(var(--u)*21);line-height:1.3;font-weight:500;color:#dcdce6}
+body.one .val b{display:block;color:#fff;font-weight:800}
+body.one .hx.c .pill{width:auto;margin-top:calc(var(--u)*24*var(--sq));font-size:calc(var(--u)*18);padding:calc(var(--u)*18) calc(var(--u)*34)}
+body.one .hx.c .hxhow{display:none}
+body.one .hx.c .tiers{max-width:calc(var(--u)*480);margin-top:calc(var(--u)*20*var(--sq));gap:calc(var(--u)*5);font-size:calc(var(--u)*15)}
+body.one .hx.c .tiers b{font-size:calc(var(--u)*16)}
+body.one .hx.c .tiers p{column-gap:calc(var(--u)*8)}
+body.one .hx.c .proof{display:flex;flex-wrap:wrap;gap:calc(var(--u)*4) calc(var(--u)*18);margin-top:calc(var(--u)*14*var(--sq));font-size:max(12px,calc(var(--u)*13));color:#a9a9b8}
+body.one .pr1{display:inline-flex;align-items:center;gap:calc(var(--u)*6);color:#d7d7e2}
+body.one .pr1 b{color:#fff;font-weight:700}
+body.one .pr1 svg{width:calc(var(--u)*14);height:calc(var(--u)*14);color:var(--lime);flex:none}
+body.one #payBack.inhx{margin-top:calc(var(--u)*16);font-size:max(12px,calc(var(--u)*13))}
+body.one .hx.c .cz{position:absolute;left:calc(var(--u)*572);top:calc(var(--u)*(82 - 22*var(--q)));right:auto;bottom:auto;width:calc(var(--u)*420);height:calc(var(--u)*(540 - 62*var(--q)))}
+body.one .cz .ej{left:0;right:0;top:0!important;bottom:auto;text-align:center;font-size:max(12px,calc(var(--u)*12));font-weight:650;color:#a9a9b8;letter-spacing:.01em}
+body.one .cz .ej:before{content:"";display:inline-block;width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:50%;background:var(--lime);margin-right:calc(var(--u)*7);vertical-align:.08em}
+body.one .hx.c .demo{left:0;top:0;transform-origin:0 0}
+body.one .tb{--l:10%;--r:90%;display:block;position:absolute;left:0;right:0;top:calc(var(--u)*24);height:calc(var(--u)*32);overflow:hidden;overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 var(--r),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 var(--r),transparent)}
+body.one .tb.s{--l:0%}body.one .tb.e{--r:100%}
+.tb div{position:absolute;left:0;top:0;display:flex;gap:calc(var(--u)*7);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.tb button{position:relative;flex:none;overflow:hidden;border:0;border-radius:99px;padding:calc(var(--u)*8) calc(var(--u)*13);background:#ffffff14;color:#c9c9d6;font:inherit;font-size:max(12px,calc(var(--u)*13));font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;transition:background .35s,color .35s}
+.tb button:hover{background:#ffffff26}
+.tb button.on{background:#fff;color:#000}
+.tb button.on:after{content:"";position:absolute;left:0;bottom:0;height:calc(var(--u)*3);width:0;background:#7a5cff;animation:sbFill var(--ms,5330ms) linear forwards}
+body.one .hx.c .howto{display:grid;grid-template-columns:auto 1fr 1fr 1fr;align-items:center;column-gap:calc(var(--u)*22);position:absolute;left:calc(var(--u)*58);top:calc(var(--u)*(646 - 90*var(--q)));width:calc(var(--u)*946);height:calc(var(--u)*(86 - 12*var(--q)));padding:0 calc(var(--u)*24);border-radius:calc(var(--u)*22);background:#14141cd9;border:1px solid #ffffff17;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.howto h3{font-size:calc(var(--u)*15);font-weight:800;color:var(--t);line-height:1.2}
+.howto h3 button{display:block;margin-top:calc(var(--u)*4);padding:0;background:none;border:0;color:var(--m);font:inherit;font-size:max(12px,calc(var(--u)*12));font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.howto p{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:calc(var(--u)*10);font-size:max(12px,calc(var(--u)*13.5));line-height:1.3;color:#dcdce6}
+.howto p i{width:calc(var(--u)*26);height:calc(var(--u)*26);border-radius:50%;background:var(--ac);color:#000;font-style:normal;font-weight:800;font-size:calc(var(--u)*14);display:grid;place-items:center}
+.howto p b{color:#fff;font-weight:700;background:#ffffff17;border-radius:calc(var(--u)*6);padding:0 calc(var(--u)*5);white-space:nowrap}
+body.one .side{display:block;padding:0;gap:0;pointer-events:none}
+body.one .side>*{pointer-events:auto;position:absolute;left:calc(var(--u)*1026);width:calc(var(--u)*282)}
+body.one .below{top:calc(var(--u)*(82 - 22*var(--q)));height:calc(var(--u)*(540 - 62*var(--q)) - var(--mo,0px));align-items:stretch;gap:0;overflow:hidden;text-align:left}
+body.one .below .saidH{font-size:calc(var(--u)*15);line-height:1.25}
+body.one .below small{margin-top:calc(var(--u)*3);font-size:max(12px,calc(var(--u)*11.5))}
+body.one .below .said{flex:1 1 0;min-height:0;flex-direction:column;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;justify-content:flex-start;gap:calc(var(--u)*6);width:100%;margin:calc(var(--u)*12) 0 0;overflow:hidden}
+body.one .below .said:before{content:"";width:100%;height:0;margin-bottom:calc(var(--u)*-6)}
+body.one .below .said span{max-width:92%;padding:calc(var(--u)*6) calc(var(--u)*11);border-radius:calc(var(--u)*4) calc(var(--u)*14) calc(var(--u)*14) calc(var(--u)*14);font-size:max(12px,calc(var(--u)*13.5));line-height:1.3;animation:saidIn .5s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--k,0) * 140ms + 500ms)}
+body.one .below .said span:nth-child(even){align-self:flex-end;max-width:92%;border-radius:calc(var(--u)*14) calc(var(--u)*4) calc(var(--u)*14) calc(var(--u)*14)}
+@keyframes saidIn{from{opacity:0;transform:translateY(10px) scale(.94)}}
+body.one .below .prom{display:none}
+body.one .side .msg{top:calc(var(--u)*(646 - 90*var(--q)) - var(--mo,0px));text-align:left;font-size:max(12px,calc(var(--u)*11.5));line-height:1.4;color:#a9a9b8}
+body.one .side .msg span+span{margin-top:calc(var(--u)*2)}
+body.one .side .msg .from{margin-top:calc(var(--u)*2);font-size:max(12px,calc(var(--u)*11))}
+body.one .side .safe{display:none}
+body.one .glow.t{top:-114vmax}body.one .glow.b{bottom:-114vmax}
+@media (prefers-reduced-motion:reduce){body.one .below .said span{animation:none}}
+/* ---- the phone's first screen (body.hxc without .one: every window that is not the PC board), one column filled exactly at any height.
+   Top to bottom: the question · the prizes as chips to tap (the one on screen fills) · the prize, a card that takes the room there is and shows
+   as many of its chat lines as fit · real reactions, one arriving with each prize · the button · the two price lines. narrow() gives the card its
+   zone (.zn) and the reactions their room; what is still left goes to the gaps (--e). .s1 .s2 .s3: what a taller screen adds (a reaction, the plain
+   line under the question, the money-back line); .tg: a short screen, tighter gaps and the reaction without its heading. ---- */
+.rx,.zn,.og,.nv{display:none}
+body.hxc:not(.one) .hx.c{display:flex;flex-direction:column;justify-content:center;align-items:stretch;width:100%;max-width:560px;height:100svh;min-height:520px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 22px max(12px,env(safe-area-inset-bottom));--e:0px}
+body.hxc:not(.one) .hx.c>*{flex:none}
+body.hxc:not(.one) .sb{display:none}
+body.hxc:not(.one) .hx.c .hxt .wa{font-size:13px}
+body.hxc:not(.one) .hx.c .hxh{margin-top:10px}
+body.hxc:not(.one) .stem{font-size:clamp(19px,5.6vw,24px)}
+body.hxc:not(.one) .hx.c.s2 .val{display:block;margin-top:9px;font-size:15px;line-height:1.3;font-weight:500;color:#dcdce6}
+body.hxc:not(.one) .val b{color:#fff;font-weight:800}
+body.hxc:not(.one) .hx.c .cz{display:flex;flex-direction:column;margin-top:calc(11px + var(--e))}
+body.hxc:not(.one) .tb{display:block;position:relative;flex:none;margin:0 -22px;padding:0 22px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 36px),transparent)}
+body.hxc:not(.one) .tb::-webkit-scrollbar{display:none}
+body.hxc:not(.one) .tb div{position:static;display:inline-flex;align-items:center;gap:6px;padding-right:22px;transition:none}
+body.hxc:not(.one) .tb button{padding:8px 13px;font-size:13px}
+body.hxc:not(.one) .tb button.on:after{height:3px}
+body.hxc:not(.one) .og{display:inline-block;padding-left:8px;font-size:12.5px;font-weight:600;color:#a9a9b8;white-space:nowrap}
+body.hxc:not(.one) .og b{margin-right:6px;color:#e4e4ec;font-weight:800}
+body.hxc:not(.one) .zn{display:block;flex:none;margin-top:8px}
+body.hxc:not(.one) .cz .ej{position:static;flex:none;margin:6px 0 0;padding-right:44px;text-align:left;font-size:12px;font-weight:600;line-height:1.2;color:#a9a9b8}
+body.hxc:not(.one) .nv{display:block;position:absolute;right:0;bottom:0;font-size:12px;font-weight:800;line-height:1.2;color:#e4e4ec;font-variant-numeric:tabular-nums}
+body.hxc:not(.one) .cz .ej:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);margin-right:7px;vertical-align:.08em}
+body.hxc:not(.one) .hx.c.s1 .rx{display:block;order:1;margin-top:calc(10px + var(--e))}
+.rxh{font-size:12.5px;line-height:1.25;color:#a9a9b8}
+.rxh b{color:#fff;font-weight:800}
+.rxl{display:flex;flex-direction:column;justify-content:flex-start;gap:6px;margin-top:6px;overflow:hidden}
+.rxl span{display:none;align-self:flex-start;max-width:100%;padding:6px 12px;border-radius:4px 14px 14px 14px;background:#1d1d26;font-size:14px;line-height:1.3;font-weight:500;color:#fff;box-shadow:0 1px 1px #0004}
+.rxl span.r{align-self:flex-end;border-radius:14px 4px 14px 14px;background:#2a2360}
+.rxl span.on{display:block}
+.rxl span.in{animation:saidIn .5s cubic-bezier(.2,.9,.2,1) both}
+body.hxc:not(.one) .hx.c .pill{width:100%;margin-top:calc(11px + var(--e));padding:15px 12px;font-size:min(16.5px,4.7vw);white-space:nowrap}
+body.hxc:not(.one) .hx.c .hxhow{align-self:flex-start;margin-top:8px;font-size:12.5px}
+body.hxc:not(.one) .hx.c .tiers{max-width:none;margin-top:9px;gap:4px;font-size:12.5px}
+body.hxc:not(.one) .hx.c .proof{display:none;margin-top:8px;font-size:12.5px;color:#c9c9d6}
+body.hxc:not(.one) .hx.c.s3 .proof{display:flex;flex-wrap:wrap;gap:3px 14px}
+body.hxc:not(.one) .hx.c .proof .pr1{display:inline-flex;align-items:center;gap:6px}
+body.hxc:not(.one) .hx.c .proof .pr1 svg{width:14px;height:14px;flex:none;color:var(--lime)}
+body.hxc:not(.one) .hx.c .proof .pr1:last-child,body.hxc:not(.one) .hx.c.s1 .proof>span:not(.pr1):not(.cpl){display:none}
+body.hxc:not(.one) .cpl:before{content:none}
+body.hxc:not(.one) .hx.c.tg{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+body.hxc:not(.one) .hx.c.tg .hxt .wa{padding:4px 10px 4px 6px}
+body.hxc:not(.one) .hx.c.tg .hxh,body.hxc:not(.one) .hx.c.tg .cz,body.hxc:not(.one) .hx.c.tg.s1 .rx{margin-top:8px}
+body.hxc:not(.one) .hx.c.tg .zn{margin-top:6px}
+body.hxc:not(.one) .hx.c.tg .cz .ej{margin-top:5px}
+body.hxc:not(.one) .hx.c.tg .rxh{display:none}
+body.hxc:not(.one) .hx.c.tg .rxl{margin-top:0}
+body.hxc:not(.one) .hx.c.tg .pill{margin-top:9px;padding:14px 12px}
+body.hxc:not(.one) .hx.c.tg .tiers{margin-top:7px}
+@media (max-width:359px){body.hxc:not(.one) .top a,body.hxc:not(.one) .top span{display:none}}
+@media (prefers-reduced-motion:reduce){.rxl span.in{animation:none}}
 </style>
 </head>
 <body>
@@ -91,23 +466,39 @@ h1{color:var(--ac);font-size:clamp(46px,14.5vw,76px);margin-top:10px}
 <div class="top"><button id="lang">EN</button><span style="opacity:.4">·</span><a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a></div>
 
 <main id="home" class="home in">
+  <section class="hx" id="hx" hidden>
+    <div class="hxt"><span class="wa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.8.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>WhatsApp <b>Group Wrapped</b></span>
+      <div class="sb" id="sb" hidden></div>
+      <h1 class="D hxh" id="hxH"></h1><p class="hxs" id="hxS"></p><p class="val" id="val"></p></div>
+    <div class="deck"><div class="cards" id="cards"></div><div class="dots" id="dots"></div><p class="ej" id="hxEj"></p></div>
+    <div class="cz" id="cz" hidden><div class="tb" id="tb"></div><i class="zn" id="zn"></i><p class="ej" id="czEj"></p><b class="nv" id="nv"></b></div>
+    <div class="rx" id="rx"><p class="rxh" id="rxH"></p><div class="rxl" id="rxl"></div></div>
+    <button class="pill" id="go"></button>
+    <button class="hxhow" id="hxHow"></button>
+    <div class="tiers" id="tiers"></div>
+    <p class="proof" id="proof"></p>
+    <div class="howto" id="howto"></div>
+  </section>
   <section class="hero">
     <span class="wa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.8.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>WhatsApp</span>
     <h1 class="D"><span data-t="h1"></span><span class="year" data-t="yr"></span></h1>
     <span class="rule" data-t="rule"></span>
     <label class="pill" id="pick" for="file"><span data-t="pick"></span></label><input type="file" id="file" class="vh" accept=".zip,.txt,application/zip,text/plain">
+    <p class="free" data-t="free"></p>
+    <p class="paynote" id="payBack" hidden></p>
     <p class="how" data-t="how"></p>
   </section>
   <aside class="side">
-    <div class="cr" id="cr">
-      <b class="num D" id="crN">100</b>
-      <span class="unit"><span data-t="crU"></span><span class="stamp D">Out of credits</span><small id="crS" data-t="crS"></small></span>
-      <div class="track"><div id="crBar"></div></div>
-    </div>
+    <div class="below" id="below" hidden></div>
     <p class="msg" data-t="note"></p>
     <p class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="priv"></span></p>
   </aside>
 </main>
+<div class="sheet" id="sheet" hidden><div class="sh"><button class="x" id="shX" aria-label="close">×</button><h2 class="D" id="shH"></h2><div class="tabs" id="tabs"><button data-os="ios">iPhone</button><button data-os="and">Android</button></div><ol id="shSteps"></ol><button class="pill" id="shGo"></button><p class="shn" id="shN"></p></div></div>
+
+<section class="fs" id="story" hidden></section>
+
+<section class="offer" id="offer" hidden><div class="in2" id="offerIn"></div></section>
 
 <section class="scr" id="wait" hidden>
   <p class="k" id="wK"></p>
@@ -125,77 +516,480 @@ h1{color:var(--ac);font-size:clamp(46px,14.5vw,76px);margin-top:10px}
   <a class="pill" id="view" target="_blank" rel="noopener" data-t="view"></a>
   <div class="acts"><a class="ghost" id="wa" target="_blank" rel="noopener" data-t="wa"></a><a class="ghost" id="dl" data-t="dl"></a></div>
   <p class="warn" data-t="warn2"></p>
+  <a class="roxas" href="https://heyroxas.com" target="_blank" rel="noopener" data-t="roxas"></a>
 </section>
 
 <section class="scr" id="fail" hidden>
   <h1 class="D" data-t="fT"></h1>
   <p class="err" id="why"></p>
+  <p class="how" id="ref" hidden></p>
+  <button class="pill" id="retryPay" data-t="retryPay" hidden></button>
   <button class="pill" id="retry" data-t="again"></button>
 </section>
 
+<script src="../../engine/wrapped.js"></script>
 <script>
-const API = 'https://group-wrapped.fly.dev', SHOWN = 100;  // the real budget comes from the server; shown as 100 (rule of three)
+// ---------------------------------------------------------------- price: the one table (USD), two tiers tonight
+const PRICES = { std: { usd: 6.99, label: 'US$6.99' }, low: { usd: 2.99, label: 'US$2.99' } };
+const LOW_TZ = /^(America\/(Lima|Bogota|Mexico_City|Monterrey|Merida|Cancun|Guadalajara|Guayaquil|Caracas|La_Paz|Asuncion|Argentina\/.*|Buenos_Aires|Cordoba|Santiago|Montevideo|Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Manaus|Guatemala|El_Salvador|Tegucigalpa|Managua|Costa_Rica|Panama|Santo_Domingo|Havana)|Asia\/(Kolkata|Calcutta|Manila|Jakarta|Karachi|Dhaka|Ho_Chi_Minh|Saigon)|Africa\/.*|Europe\/Istanbul)$/;
+const LOW_REGION = /-(PE|CO|MX|EC|VE|BO|PY|AR|CL|UY|BR|GT|SV|HN|NI|CR|PA|DO|CU|IN|PH|ID|PK|BD|VN|EG|NG|KE|ZA|TR)$/i;
+function guessTier() {
+  const q = new URLSearchParams(location.search).get('tier'); if (PRICES[q]) return q;  // ?tier=std|low to look at both
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  if (tz && tz !== 'UTC' && tz !== 'Etc/UTC') return LOW_TZ.test(tz) ? 'low' : 'std';  // the clock is the better guess
+  return LOW_REGION.test(navigator.language || '') ? 'low' : 'std';
+}
+const TIER = guessTier();
+const VARIANT = { b: 'b', b0: 'b0' }[new URLSearchParams(location.search).get('v')] || 'a';  // ?v=b0 is the first rough b, kept to compare
+const PHONE = matchMedia('(pointer:coarse)').matches;  // «se queda en tu celular» only where it is a phone
+const HERO = { 0: '', old: '', a: 'a', b: 'b', b2: 'b2', c: 'c' }[new URLSearchParams(location.search).get('hero')] ?? 'c';  // the first screen: c, the one that moves (his yes, 5 Dec); ?hero=0 (or old) = the one before, ?hero=a|b|b2 the other tries
+const GROUPS = 37;  // groups that made theirs (server count of 4 Dec minus his tests): update here
+const COUPLES = true;  // chats of two are in (his word, 5 Dec 13:26): one rotating option from a real two-person Wrapped, the line «también para parejas y mejores amigos», and the sheet no longer says «solo grupos de 3 o más»
+
+const API = new URLSearchParams(location.search).get('api') === 'self' ? location.origin : 'https://group-wrapped.fly.dev';  // ?api=self: a local test server that serves this page itself
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>';
 const T = {
   es: {
     h1: 'Group Wrapped', yr: 'del año', rule: 'Solo grupos · no suban chats de 1 persona, pls',
-    pick: 'Subir el chat del grupo', how: 'En WhatsApp: abre el grupo → toca su nombre → <b>Exportar chat</b> → <b>Sin archivos</b> → <b>Guardar en Archivos</b>. Luego toca el botón y elígelo. Listo en ~3 min.',
-    crU: 'de $100 en créditos', crS: 'cada grupo me cuesta ~$2 · en vivo', outS: 'se acabaron · molésteme por X',
-    note: '<span>Gente, les puse $100 en créditos para que lo usen. Úsenlo una vez, dejen para los demás.</span><span>Molésteme por <a href="https://x.com/DMTmain" target="_blank" rel="noopener">X</a> si se acabaron los créditos o si les gustó, y yo feliz de ayudarlos.</span><span>Y aprovecho para desearles feliz Navidad y año nuevo. Los quiero &lt;3</span><span class="from">— Dimitri · <a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a> (se aprecia el follow)</span>',
-    priv: '<b>No guardo tu chat</b> (no me interesa, gracias). Se lee una vez y se borra.',
+    pick: 'Elegir el chat del grupo', free: 'Gratis · no se sube nada, se queda en tu ' + (PHONE ? 'celular' : 'compu'),
+    how: 'En WhatsApp: abre el grupo → toca su nombre → <b>Exportar chat</b> → <b>Sin archivos</b> → <b>Guardar en Archivos</b>. Luego toca el botón y elígelo.',
+    note: '<span>Molésteme por <a href="https://x.com/DMTmain" target="_blank" rel="noopener">X</a> si les gustó, y yo feliz de ayudarlos.</span><span>Y aprovecho para desearles feliz Navidad y año nuevo. Los quiero &lt;3</span><span class="from">— Dimitri · <a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a> (se aprecia el follow)</span>',
+    priv: '<b>No guardo tu chat</b> (no me interesa, gracias).',
+    kQ: '¿Qué chat es?', kH: 'Toca uno y empezamos.', alone: 'En este chat escribió una sola persona. Elige un grupo o un chat de dos.',
+    kinds: { pareja: 'Pareja', 'mejores amigos': 'Mejores amigos', amigos: 'Amigos', familia: 'Familia', 'trabajo o estudio': 'Trabajo o estudio' },
+    fRead: (y) => 'Conté su ' + y, fMsgs: 'mensajes', fDay: (n) => 'Unos ' + n + ' por día.', times: 'veces',
+    gQ: (n) => '¿Quién escribió esto ' + n + ' veces?', gA: (nm, n) => '**' + nm + '** lo escribió **' + n + ' veces**.',
+    habit: { night: ['Alguien mandó', 'mensajes entre las 12 y las 5 am'], stickers: ['Alguien mandó', 'stickers'], audios: ['Alguien mandó', 'audios'], deleted: ['Alguien eliminó', 'mensajes'] },
+    habitQ: { night: '¿Quién no duerme?', stickers: '¿Quién manda más stickers?', audios: '¿Quién manda más audios?', deleted: '¿Quién elimina sus mensajes?' },
+    mNight: ['De madrugada', 'mensajes entre las 12 y las 5 am', 'Alguien no duerme.'], mDay: ['Su día más intenso', (d, m) => 'mensajes el ' + d + ' de ' + m, (n) => 'Un día normal: ' + n + '.'], mStreak: ['Su racha', 'días seguidos hablando', ''],
+    vMsgs: (n, y) => n + ' mensajes en ' + y, vMore: (a, k) => a + ' escribió ' + k + ' más.', vTie: 'Empate exacto.', vQ: '¿Quién escribe más?', vFirstK: 'Cada día', vFirst: '¿Quién escribe primero?', vFirstSub: 'Días en que mandó el primer mensaje.',
+    lkT: 'Eso fue solo una probadita.', lkWho: '¿Quién lo dijo?', lkMore: '¿Quién lo dice más?', lkSlowQ: '¿Quién tarda más en responder?', lkSlow: 'min', lkBet: 'Toca tu apuesta', lkAns: '¿Acertaste? Está en su Wrapped ›',
+    lkPet: 'Sus apodos', lkLines: 'con sus frases reales', lkIn: (nm) => 'El premio de ' + nm + ': en su Wrapped', snd: 'Música',
+    lkEach: 'Un premio para cada uno', lkBoth: 'Premios para los dos', lkSecs: ['El ranking', '¿Quién lo dijo?', 'Frases del año'], lkSecs2: ['Cada frase, frente a frente'],
+    inT: 'Lo que trae su Wrapped', inPrizes: 'premios', inEach: 'uno por persona', inTop: 'para los que más escriben', inHalf: '3 para cada uno', inMsgs: 'mensajes', inYear: (y) => 'de su ' + y + ', contados', inLink: 'link', inAll: (n) => 'para los ' + n + ', con música', inBoth: 'para los dos, con música',
+    rxBy: 'Mensaje real de alguien que ya hizo el suyo', forAll: (p, n) => p + ' para los ' + n, forTwo: (p) => p + ' para los dos', onePays: 'Paga uno, todos reciben el link', onePays2: 'Paga uno, los dos reciben el link', each: (e) => e + ' c/u',
+    buy: (p) => 'Desbloquear · ' + p,
+    upPriv: 'Para esto el chat se sube una vez, se lee y se borra.',
+    payStub: 'El pago todavía no está conectado (vista previa).', replay: 'Ver de nuevo el gratis',
+    payOpen: 'Abriendo el pago…', payWait: 'Pago hecho. Esperando que Polar lo confirme…', payJs: 'No pude abrir la ventana de pago. No se te cobró nada. Prueba en un minuto.',
+    payLate: 'Polar todavía no nos confirma tu pago. No pagues de nuevo: toca Reintentar en un minuto.', payBack: 'Tu pago ya está. Elige el chat del grupo otra vez y hacemos tu Wrapped.',
+    payKept: 'Tu pago sigue valiendo: toca Reintentar.', payUsed: 'Este pago ya se usó para un Wrapped.', payRefunded: 'Este pago fue devuelto, así que no hay Wrapped.',
+    payUnknown: 'No encontramos este pago. No pagues de nuevo: escribe a support@heyroxas.com con tu referencia.', payAsk: 'No pude preguntarle al servidor por tu pago. No pagues de nuevo: toca Reintentar en un minuto.',
+    payPending: (r) => 'Tienes un pago en curso (referencia ' + r + '). No pagues de nuevo: esperamos a que Polar lo confirme.', notSelling: 'No estamos vendiendo en este momento. No se te cobró nada.',
+    refLine: (r) => 'Tu referencia de pago: ' + r + ' · si algo no cuadra, escribe a support@heyroxas.com con ella.', retryPay: 'Reintentar',
+    promise: 'Si no te hace reír, te devolvemos el dinero · <a href="mailto:support@heyroxas.com">support@heyroxas.com</a>',
     wT: 'Haciendo su Wrapped', warn: 'No cierres ni recargues esta pestaña: no hay login.', warn2: 'Guarda el link o descarga el .html antes de cerrar.',
     up: 'Subiendo el chat', read: 'Leyendo el chat', count: 'Contando', write: 'Escribiendo los premios', check: 'Revisando cada frase', build: 'Poniéndole música',
     queue: (n) => n > 1 ? (n - 1) + ' grupo' + (n > 2 ? 's' : '') + ' antes que el tuyo' : 'Eres el siguiente',
     sub2: (p, m, y) => m ? m.toLocaleString('es') + ' mensajes · ' + p + ' personas · ' + y : '',
     dK: 'Listo', dSub: 'Compártelo en tu grupo para que lo vean también.', view: 'Ver nuestro Wrapped', wa: 'Mandar al grupo', copy: 'Copiar', copied: 'Copiado', dl: 'Descargar .html',
-    fT: 'No salió', again: 'Volver', closed: 'No pude conectar. Prueba en un rato.', big: 'Pesa demasiado. Exporta «Sin archivos».',
+    roxas: 'Hecho por <b>Roxas</b>',
+    fT: 'No salió', again: 'Volver', closed: 'No pude conectar. Prueba en un rato.', big: 'Pesa demasiado. Exporta «Sin archivos».', bad: 'No pude leer eso. Tiene que ser el .txt o .zip que exporta WhatsApp.',
     waText: (t, l) => 'Nuestro Wrapped de ' + t + ' 👀 ' + l
   },
   en: {
     h1: 'Group Wrapped', yr: 'of the year', rule: 'Groups only · no 1-on-1 chats, pls',
-    pick: 'Upload the group chat', how: 'In WhatsApp: open the group → tap its name → <b>Export chat</b> → <b>Without media</b> → <b>Save to Files</b>. Then tap the button above and pick it. Ready in ~3 min.',
-    crU: 'of $100 in credits', crS: 'each group costs me ~$2 · live', outS: 'they’re gone · bug me on X',
-    note: '<span>Hey people, I put $100 in credits for you. Use it once, leave some for the rest.</span><span>Bug me on <a href="https://x.com/DMTmain" target="_blank" rel="noopener">X</a> if the credits ran out or if you liked it, happy to help.</span><span>And merry Christmas and happy new year. Love you all &lt;3</span><span class="from">— Dimitri · <a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a> (follows appreciated)</span>',
-    priv: '<b>I don’t keep your chat</b> (not interested, thanks). It’s read once and deleted.',
+    pick: 'Pick the group chat', free: 'Free · nothing is uploaded, it stays on your ' + (PHONE ? 'phone' : 'computer'),
+    how: 'In WhatsApp: open the group → tap its name → <b>Export chat</b> → <b>Without media</b> → <b>Save to Files</b>. Then tap the button and pick it.',
+    note: '<span>Bug me on <a href="https://x.com/DMTmain" target="_blank" rel="noopener">X</a> if you liked it, happy to help.</span><span>And merry Christmas and happy new year. Love you all &lt;3</span><span class="from">— Dimitri · <a href="https://x.com/DMTmain" target="_blank" rel="noopener">@DMTmain</a> (follows appreciated)</span>',
+    priv: '<b>I don’t keep your chat</b> (not interested, thanks).',
+    kQ: 'What chat is it?', kH: 'Tap one and we start.', alone: 'Only one person wrote in this chat. Pick a group or a chat of two.',
+    kinds: { pareja: 'Couple', 'mejores amigos': 'Best friends', amigos: 'Friends', familia: 'Family', 'trabajo o estudio': 'Work or school' },
+    fRead: (y) => 'I counted your ' + y, fMsgs: 'messages', fDay: (n) => 'About ' + n + ' a day.', times: 'times',
+    gQ: (n) => 'Who wrote this ' + n + ' times?', gA: (nm, n) => '**' + nm + '** wrote it **' + n + ' times**.',
+    habit: { night: ['Someone sent', 'messages between midnight and 5 am'], stickers: ['Someone sent', 'stickers'], audios: ['Someone sent', 'voice notes'], deleted: ['Someone deleted', 'messages'] },
+    habitQ: { night: 'Who doesn’t sleep?', stickers: 'Who sends the most stickers?', audios: 'Who sends the most voice notes?', deleted: 'Who deletes their messages?' },
+    mNight: ['Late at night', 'messages between midnight and 5 am', 'Someone doesn’t sleep.'], mDay: ['Your most intense day', (d, m) => 'messages on ' + m + ' ' + d, (n) => 'A usual day: ' + n + '.'], mStreak: ['Your streak', 'days in a row talking', ''],
+    vMsgs: (n, y) => n + ' messages in ' + y, vMore: (a, k) => a + ' wrote ' + k + ' more.', vTie: 'An exact tie.', vQ: 'Who writes more?', vFirstK: 'Every day', vFirst: 'Who texts first?', vFirstSub: 'Days they sent the first message.',
+    lkT: 'That was just a taste.', lkWho: 'Who said it?', lkMore: 'Who says it more?', lkSlowQ: 'Who takes longer to answer?', lkSlow: 'min', lkBet: 'Tap your guess', lkAns: 'Did you get it? It’s in your Wrapped ›',
+    lkPet: 'Your pet names', lkLines: 'with their real lines', lkIn: (nm) => nm + '’s award: in your Wrapped', snd: 'Music',
+    lkEach: 'An award for each of you', lkBoth: 'Awards for you two', lkSecs: ['The ranking', 'Who said it?', 'Phrases of the year'], lkSecs2: ['Every phrase, side by side'],
+    inT: 'What’s in your Wrapped', inPrizes: 'awards', inEach: 'one per person', inTop: 'for the ones who write most', inHalf: '3 for each of you', inMsgs: 'messages', inYear: (y) => 'from your ' + y + ', counted', inLink: 'link', inAll: (n) => 'for all ' + n + ', with music', inBoth: 'for you two, with music',
+    rxBy: 'A real message (in Spanish) from someone who made theirs', forAll: (p, n) => p + ' for all ' + n, forTwo: (p) => p + ' for the two of you', onePays: 'One pays, everyone gets the link', onePays2: 'One pays, you both get the link', each: (e) => e + ' each',
+    buy: (p) => 'Unlock · ' + p,
+    upPriv: 'For this the chat is uploaded once, read and deleted.',
+    payStub: 'Payment is not connected yet (preview).', replay: 'Watch the free one again',
+    payOpen: 'Opening the payment…', payWait: 'Paid. Waiting for Polar to confirm it…', payJs: 'Could not open the payment window. You were not charged. Try again in a minute.',
+    payLate: 'Polar has not confirmed your payment yet. Don’t pay again: tap Try again in a minute.', payBack: 'Your payment is in. Pick the group chat again and we’ll make your Wrapped.',
+    payKept: 'Your payment is still good: tap Try again.', payUsed: 'This payment was already used for a Wrapped.', payRefunded: 'This payment was refunded, so there is no Wrapped.',
+    payUnknown: 'We can’t find this payment. Don’t pay again: write to support@heyroxas.com with your reference.', payAsk: 'Could not ask the server about your payment. Don’t pay again: tap Try again in a minute.',
+    payPending: (r) => 'You have a payment in progress (reference ' + r + '). Don’t pay again: we are waiting for Polar to confirm it.', notSelling: 'We are not selling right now. You were not charged.',
+    refLine: (r) => 'Your payment reference: ' + r + ' · if anything is off, write to support@heyroxas.com with it.', retryPay: 'Try again',
+    promise: 'If it doesn’t make you laugh, money back · <a href="mailto:support@heyroxas.com">support@heyroxas.com</a>',
     wT: 'Making your Wrapped', warn: 'Don’t close or reload this tab: there’s no login.', warn2: 'Save the link or download the .html before closing.',
     up: 'Uploading the chat', read: 'Reading the chat', count: 'Counting', write: 'Writing the awards', check: 'Checking every quote', build: 'Adding the music',
     queue: (n) => n > 1 ? (n - 1) + ' group' + (n > 2 ? 's' : '') + ' ahead of yours' : 'You’re next',
     sub2: (p, m, y) => m ? m.toLocaleString('en') + ' messages · ' + p + ' people · ' + y : '',
     dK: 'Ready', dSub: 'Share it in your group so they watch it too.', view: 'Watch our Wrapped', wa: 'Send to group', copy: 'Copy', copied: 'Copied', dl: 'Download .html',
-    fT: 'It didn’t work', again: 'Back', closed: 'Couldn’t connect. Try again in a bit.', big: 'Too big. Export “Without media”.',
+    roxas: 'Made by <b>Roxas</b>',
+    fT: 'It didn’t work', again: 'Back', closed: 'Couldn’t connect. Try again in a bit.', big: 'Too big. Export “Without media”.', bad: 'Could not read that. It has to be the .txt or .zip WhatsApp exports.',
     waText: (t, l) => 'Our ' + t + ' Wrapped 👀 ' + l
   }
 };
-let L = localStorage.lang === 'en' ? 'en' : 'es', last = null, job = null, timer = null, out = false;
+let L = localStorage.lang === 'en' ? 'en' : 'es', last = null, job = null, timer = null;
+let chat = null;  // {file, title, stats, people}: the export stays in memory, on this device, until someone pays
+let fs = null;  // the free story while its player is there (see play)
 const $ = (id) => document.getElementById(id), t = (k) => T[L][k];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const COLORS = ['#a39bff', '#c8ff5a', '#ff8aa0', '#5ad1ff', '#ffc85a', '#7dff6a', '#ff9f5a', '#d99bff'];
 function paint() {
   document.documentElement.lang = L; $('lang').textContent = L === 'es' ? 'EN' : 'ES';
   document.querySelectorAll('[data-t]').forEach((e) => { const v = t(e.dataset.t); if (typeof v === 'string') e.innerHTML = v; });
-  if (out) $('crS').textContent = t('outS');
+  if (HERO) heroPaint();
+  if (!$('offer').hidden) offer();
   if (last) show(last);
 }
 $('lang').onclick = () => { L = L === 'es' ? 'en' : 'es'; localStorage.lang = L; paint(); };
-function screen(id) { $('home').hidden = id !== 'home'; for (const s of ['wait', 'done', 'fail']) $(s).hidden = s !== id; window.scrollTo(0, 0); }
-// credits: the server counts what each Wrapped really cost; (budget - spent) / budget × 100 is shown
-function credits() {
-  fetch(API + '/api/ping').then((r) => r.json()).then((v) => {
-    const left = Math.max(0, (v.budget - v.spent) / v.budget * SHOWN);
-    $('crN').textContent = Math.floor(left);
-    $('crBar').style.width = (left / SHOWN * 100) + '%';
-    out = !v.open; $('cr').classList.toggle('out', out); $('crS').textContent = out ? t('outS') : t('crS');
-    $('pick').style.opacity = out ? .35 : 1;
-  }).catch(() => {});
+function screen(id) { if (id !== 'story' && id !== 'offer') hush(); $('home').hidden = id !== 'home'; for (const s of ['offer', 'wait', 'done', 'fail']) $(s).hidden = s !== id; $('story').hidden = id !== 'story'; window.scrollTo(0, 0); }
+
+// ---------------------------------------------------------------- 1. free, in this browser: one tap («¿Qué chat es?»), then at most three small cards, played by the product's own player
+// What code may show for free and what it locks is the engine's (engine/wrapped.js: guessKind, freeAccuse, freePair, freeOffer;
+// engine/types.md › «The line between free and paid»). Nothing is uploaded: the export stays in memory until someone pays.
+async function unzip(buf) {  // same reader as player/player.html
+  const v = new DataView(buf), u = new Uint8Array(buf);
+  for (let p = 0; p + 30 < u.length;) {
+    if (v.getUint32(p, true) !== 0x04034b50) break;
+    const method = v.getUint16(p + 8, true), flags = v.getUint16(p + 6, true), nameLen = v.getUint16(p + 26, true), extra = v.getUint16(p + 28, true);
+    let size = v.getUint32(p + 18, true);
+    const name = new TextDecoder().decode(u.subarray(p + 30, p + 30 + nameLen)), data = p + 30 + nameLen + extra;
+    if (flags & 8) {
+      let q = u.length - 22; while (q > 0 && v.getUint32(q, true) !== 0x06054b50) q--;
+      let c = v.getUint32(q + 16, true);
+      while (v.getUint32(c, true) === 0x02014b50) { if (v.getUint32(c + 42, true) === p) { size = v.getUint32(c + 20, true); break; } c += 46 + v.getUint16(c + 28, true) + v.getUint16(c + 30, true) + v.getUint16(c + 32, true); }
+    }
+    if (/\.txt$/i.test(name)) {
+      const raw = u.subarray(data, data + size);
+      if (method === 0) return new TextDecoder().decode(raw);
+      return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    p = data + size;
+  }
+  throw new Error('no txt');
 }
-credits(); setInterval(credits, 15000);
+async function take(f) {
+  if (!f) return;
+  if (f.size > 60 * 1024 * 1024) return fail(t('big'));
+  let msgs;
+  try {
+    const buf = await f.arrayBuffer();
+    msgs = Wrapped.parseExport(/\.zip$/i.test(f.name) ? await unzip(buf) : new TextDecoder().decode(buf));
+    if (msgs.length < 20) throw new Error('few');
+  } catch (e) { return fail(t('bad')); }
+  const sale = Wrapped.sale(msgs, { tzHours: 0 });   // the year, its count and whether it sells: the one function the maker asks too
+  if (!sale.year) return fail(t('bad'));
+  const stats = Wrapped.computeStats(msgs, { year: sale.year, tzHours: 0 });
+  let title = f.name.replace(/\.(txt|zip)$/i, '').replace(/^(WhatsApp Chat( with| -)?|Chat de WhatsApp con)\s*/i, '').replace(/^_chat$/, '').trim();
+  if (!title && stats.renames && stats.renames.length) title = stats.renames[stats.renames.length - 1].name;
+  const deal = Wrapped.freeOffer(stats), accuse = Wrapped.freeAccuse(msgs, stats);
+  chat = { file: f, title: title || 'WhatsApp', stats, people: deal.prized, deal, accuse, two: Wrapped.freePair(msgs, stats), guess: Wrapped.guessKind(msgs, stats), kind: null,
+    shown: accuse.shown || Wrapped.accuseByHabit(stats),   // the one number that accuses one name, its answer shown in full; null on a chat that has none
+    locked: Wrapped.freeLocked(msgs, stats) };   // all that may be shown with its name hidden: what the paid Wrapped answers by code, nothing else is teased
+  if (pay && pay.paid) return send(f, pay.ref);  // paid before a reload: the chat picked again goes straight to the paid Wrapped
+  if (sale.why === 'alone') return fail(t('alone'));  // one writer: nothing to compare, nobody to give a prize to
+  // What sale() does not sell is never offered (the maker refuses the same chats): the free cards play, then one line says what
+  // the full Wrapped needs and what this chat has, never a price.
+  if (!sale.ok) chat.short = () => {
+    const n = sale.messages.toLocaleString(L), line = L === 'en'
+      ? 'The full Wrapped needs at least ' + sale.min + ' messages in the year; this chat has ' + n + '.'
+      : 'El Wrapped completo necesita al menos ' + sale.min + ' mensajes en el año; este chat tiene ' + n + '.';
+    $('offerIn').innerHTML = `<div class="wall"><p class="wk a">${esc(chat.title)}</p><p class="wl2 a" id="short" style="--d:60">${line}</p></div>`
+      + `<div class="ft"><button class="back" id="replay">${t('replay')}</button></div>`;
+    $('replay').onclick = play;
+  };
+  askKind();
+}
+$('file').onchange = (e) => { take(e.target.files[0]); e.target.value = ''; };
+['dragover', 'drop'].forEach((n) => document.addEventListener(n, (e) => { e.preventDefault(); if (n === 'drop' && !$('home').hidden) take(e.dataTransfer.files[0]); }));
+
+// ---- IN-PAGE BLOCK, to move to engine/wrapped.js beside freeAccuse (it only reads computeStats' numbers) ----
+// freeMoment(stats): «one more small cool one» about the chat as a whole, no name: the night (messages between 0:00 and 5:00), the
+// busiest day against a usual one, or the longest streak; the one that stands out most for THIS chat, or null when none does
+// (a flat fact is never shown). -> {kind: 'night'|'day'|'streak', n, date?, usual?} | null
+function freeMoment(stats) {
+  const night = stats.hours.slice(0, 5).reduce((a, b) => a + b, 0), share = night / stats.totals.messages, x = stats.busiest.n / stats.totals.perDay;
+  const c = [];
+  if (night >= 30 && share >= 0.03) c.push({ kind: 'night', n: night, punch: share / 0.05 });
+  if (stats.busiest.n >= 40 && x >= 3) c.push({ kind: 'day', n: stats.busiest.n, date: stats.busiest.date, usual: stats.totals.perDay, punch: x / 4 });
+  if (stats.streak.n >= 30) c.push({ kind: 'streak', n: stats.streak.n, punch: stats.streak.n / 60 });
+  return c.sort((a, b) => b.punch - a.punch)[0] || null;
+}
+// ---- end of the in-page block ----
+
+const fmt = (x) => x.toLocaleString(L === 'en' ? 'en-US' : 'es-PE');
+const colorOf = (nm) => COLORS[Math.max(0, chat.stats.meta.people.indexOf(nm)) % COLORS.length];
+const initial = (nm) => esc(((nm.match(/[\p{L}\p{N}]/u) || ['?'])[0]).toUpperCase());
+function shortName(nm) {  // the first name, unless two people share it or it is not a word (a phone number)
+  const first = (x) => x.split(/\s+/)[0], f = first(nm);
+  return /^\p{L}{2,}/u.test(f) && chat.people.filter((x) => first(x) === f).length === 1 ? f : nm;
+}
+function askKind() {  // code's guess is already marked; the person's tap wins and starts the story. The player loads behind the question
+  stage(); screen('story');
+  $('kq').innerHTML = `<p class="kt">${esc(chat.title)}</p><h2 class="D" style="--d:80">${t('kQ')}</h2>`
+    + `<div class="kos" id="kinds" style="--d:200">${chat.guess.options.map((k) => `<button data-k="${k}"${k === chat.guess.kind ? ' class="on"' : ''}>${t('kinds')[k]}${k === chat.guess.kind ? CHECK : ''}</button>`).join('')}</div>`
+    + `<p class="kh" style="--d:320">${t('kH')}</p>`;
+  const bs = $('kinds').querySelectorAll('button');
+  bs.forEach((b) => (b.onclick = () => { chat.kind = b.dataset.k; localStorage.wrappedKind = chat.kind; bs.forEach((x) => x.classList.toggle('on', x === b)); play(); }));
+}
+
+// ---- The free cards play in the product's own player (player.html, the one the paid Wrapped uses): its turn between cards, its
+// count-up, its guess, its confetti and its music are the real ones. The player is not changed. The page hands it, through its
+// own bridge, a story of a cover (never shown: the question stands in its place), at most three cards and one blank end mark,
+// and drives it the way a viewer would: the key «next» starts it inside the tap on «¿Qué chat es?» (so a phone lets its music
+// start). When the player reaches the end mark the locked cards take its place; it stays behind them, so its music goes on.
+// fs = {st: the story, ready: the player is there, loaded: it holds the story, begun: it plays, want: start as soon as it can,
+// nexts: «next» pressed before it could, gone: the cards are over, late and bye: timers}
+const fwin = () => $('fpl') && $('fpl').contentWindow;
+const fat = () => [...fwin().document.getElementById('bars').children].findIndex((b) => b.className === 'now');  // the screen the player is on
+const fkey = (k) => { const w = fwin(); w.dispatchEvent(new w.KeyboardEvent('keydown', { key: k })); };  // the player's own keys
+function hush() { if (fs) { clearTimeout(fs.late); clearTimeout(fs.bye); } if ($('fpl')) $('fpl').remove(); fs = null; }  // the player leaves, and its music with it
+function stage() {
+  hush();
+  $('story').classList.remove('bye');
+  $('story').innerHTML = '<div class="ph"><iframe class="fpl" id="fpl" title="Wrapped" allow="autoplay" src="player.html"></iframe><div class="kq" id="kq"></div></div>';
+  fs = { st: freeStory(), ready: false, loaded: false, begun: false, want: false, nexts: 0, gone: false, late: 0, bye: 0 };
+}
+function hand() { fs.loaded = fs.begun = false; fwin().postMessage({ wrappedStory: fs.st }, '*'); }  // the story goes to the player; its bars say when it holds it
+addEventListener('message', (e) => {  // the story's player says it is there
+  const w = fwin();
+  if (!fs || !w || e.source !== w || !(e.data || {}).wrappedReady) return;
+  const doc = w.document, css = doc.createElement('style');
+  css.textContent = '#bars s:first-child,#bars s:last-child,#coach,#shr2{display:none!important}'
+    + '.chatbox .bub{font-size:clamp(22px,7.2cqw,31px);font-weight:700;line-height:1.15;padding:11px 16px 13px;border-radius:6px 20px 20px 20px}.chatbox .bub .a{font-size:13.5px;margin-bottom:3px}'
+    + '.chatbox+.opts{margin-top:1cqh}#grev{font-size:clamp(17px,5.2cqw,22px);color:var(--ink)}';  // the cover and the end mark are not cards; no how-to before three cards; a free card has no picture to share; the free guess reads large (only in this embed)
+  doc.head.appendChild(css);
+  new MutationObserver(() => {
+    if (!fs || fs.gone) return;
+    const at = fat();
+    if (!fs.loaded) { if (at < 0) return; fs.loaded = true; if (fs.want) begin(); return; }
+    if (!fs.begun) return;
+    if (at >= fs.st.slides.length - 1) wall(); else if (at === 0) fkey('ArrowRight');  // back from the first card: the first card again, never the cover
+  }).observe(doc.getElementById('bars'), { childList: true, attributes: true, attributeFilter: ['class'], subtree: true });
+  fs.ready = true; hand();
+});
+function play() {  // the tap on «¿Qué chat es?», or «Ver de nuevo»
+  if (!fwin()) stage();
+  clearTimeout(fs.bye); clearTimeout(fs.late); screen('story'); $('story').classList.remove('bye');
+  const again = fs.begun || fs.gone;
+  fs.gone = false; fs.nexts = 0; fs.want = true;
+  if (again) { fs.st = freeStory(); if (fs.ready) hand(); else fs.loaded = fs.begun = false; }
+  if (fs.loaded) begin(); else fs.late = setTimeout(wall, 4000);  // a player that does not arrive never leaves a dead screen: the locked cards and the offer come
+}
+function begin() {  // inside the tap when the player already holds the story: its first key starts it and its music, the second passes its how-to
+  clearTimeout(fs.late); fs.want = false; fs.begun = true;
+  try { fkey('ArrowRight'); fkey('ArrowRight'); } catch (e) { console.error('the free story could not start in the player', e); return wall(); }
+  $('kq').classList.add('go'); $('fpl').classList.add('on');
+  for (; fs && !fs.gone && fs.nexts > 0; fs.nexts--) fstep(1);
+}
+function fstep(d) {  // the keyboard: → goes on (on the guess it shows the answer first), ← goes back
+  if (!fs || fs.gone) return;
+  if (!fs.begun) { if (d > 0 && fs.want) fs.nexts++; return; }
+  const doc = fwin().document, s = fs.st.slides[fat()];
+  const right = s && s.type === 'guess' && !doc.querySelector('.opts .ok') && [...doc.querySelectorAll('.opts button')].find((b) => b.dataset.o === s.answer);
+  if (right) right.onclick(new (fwin().MouseEvent)('click')); else fkey(d < 0 ? 'ArrowLeft' : 'ArrowRight');
+}
+addEventListener('keydown', (e) => { if (!fs || fs.gone || !fs.want && !fs.begun || $('story').hidden) return; if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fstep(1); } else if (e.key === 'ArrowLeft') fstep(-1); });
+function wall() {  // after the last free card: what is theirs, locked. The story fades over the cards as they rise
+  if (!fs || fs.gone) return;
+  fs.gone = true; fs.want = false; clearTimeout(fs.late);
+  screen('offer'); offer();
+  const s = $('story'); s.hidden = false; s.classList.add('bye');
+  fs.bye = setTimeout(() => { s.hidden = true; s.classList.remove('bye'); }, 520);
+}
+function picks(name) {  // up to four of the chat's names for a guess, the right one among them, by the alphabet (who writes most is the paid ranking)
+  const az = (x, y) => x.localeCompare(y), rest = chat.people.filter((nm) => nm !== name).sort(az), big = rest.filter((nm) => chat.stats.people[nm].n >= 50);
+  const pool = big.length >= 2 ? big : rest, three = pool.length <= 3 ? pool : [0, 1, 2].map((j) => pool[Math.round(j * (pool.length - 1) / 2)]);  // three others, spread over the alphabet
+  return three.concat(name).sort(az);
+}
+function freeStory() {  // the cover the player needs, at most three cards (each a thing code counted in THIS chat, in the player's own card types), the blank end mark
+  const s = chat.stats, S = T[L], sn = shortName, out = [];
+  if (chat.two) {
+    const [a, b] = chat.people, m = chat.two.messages, f = chat.two.first, top = m[a] >= m[b] ? a : b, gap = Math.abs(m[a] - m[b]);
+    const vs = (o) => [a, b].map((nm) => ({ name: sn(nm), value: o[nm] })).sort((x, y) => y.value - x.value);
+    out.push({ type: 'rank', kicker: S.vMsgs(fmt(s.totals.messages), s.meta.year), title: S.vQ, items: vs(m), sub: gap ? S.vMore(sn(top), fmt(gap)) : S.vTie, dur: 7.5 });
+    if (f[a] + f[b] >= 10 && f[a] !== f[b]) out.push({ type: 'rank', kicker: S.vFirstK, title: S.vFirst, items: vs(f), sub: S.vFirstSub, dur: 7.5 });
+  } else {
+    const names = chat.people.slice().sort((x, y) => x.localeCompare(y)).map(sn);
+    out.push({ type: 'stat', kicker: S.fRead(s.meta.year), value: s.totals.messages, unit: S.fMsgs, dur: 7,
+      sub: (s.totals.perDay >= 5 ? S.fDay(fmt(s.totals.perDay)) + '\n' : '') + '**' + names.slice(0, 9).join(' · ') + (names.length > 9 ? ' +' + (names.length - 9) : '') + '**' });
+    const x = chat.shown, hb = x && !x.phrase && S.habit[x.habit];  // the ONE number that accuses one name, and its answer in full: a phrase is a guess he can finish; a habit is a card that turns
+    if (x && x.phrase) out.push({ type: 'guess', kicker: S.gQ(fmt(x.n)), quote: x.phrase, options: picks(x.name).map(sn), answer: sn(x.name), reveal: S.gA(sn(x.name), fmt(x.n)), dur: 6.5 });
+    else if (hb) out.push({ type: 'card', label: hb[0], award: fmt(x.n) + ' ' + hb[1], name: sn(x.name), dur: 6.5 });
+  }
+  const mo = freeMoment(s);
+  if (mo) {
+    const [d1, d2] = mo.kind === 'day' ? [+mo.date.split('-')[2], Wrapped.strings[L].monthsLong[+mo.date.split('-')[1] - 1]] : [];
+    const [k, u, sub] = mo.kind === 'night' ? S.mNight : mo.kind === 'day' ? [S.mDay[0], S.mDay[1](d1, d2), S.mDay[2](fmt(mo.usual))] : S.mStreak;
+    out.push({ type: 'stat', kicker: k, value: mo.n, unit: u, sub: sub || undefined, dur: 6.5 });
+  }
+  return { meta: { title: chat.title, year: s.meta.year, lang: L, people: s.meta.people.map(sn) }, slides: [{ type: 'cover', title: chat.title, big: 'Wrapped ' + s.meta.year }].concat(out.slice(0, 3), { type: 'text', title: '' }) };
+}
+
+// ---------------------------------------------------------------- 2. the wall and the offer: what is theirs, in view and locked; then what is inside, the price, the button
+// A locked card names what it hides and what the paid Wrapped gives, and holds only what code counted (engine/recipe.md, recipe-two.md).
+// «¿Quién lo dijo?» is a small game that cannot be finished for free: the phrase, its count, the chat's real names; he taps his
+// guess, it stays marked, and the answer is in the Wrapped. Only what the engine's freeLocked returns is teased (the paid story
+// answers each by code, engine/answer_locked.js), and only the people freeOffer returns get a prize card.
+function offer() {
+  if (chat.short) return chat.short();  // under the paid minimum: no offer (take() decides it)
+  const P = PRICES[TIER], S = T[L], s = chat.stats, D = chat.deal, two = chat.two, n = D.people, bets = chat.bets || (chat.bets = {});
+  const cols = (nms) => (nms.length < 4 ? nms.length : nms.every((nm) => shortName(nm).length <= 7) ? 4 : 2);  // four short names sit in one row; else two rows of two, so no name is cut
+  const game = (g, d) => `<div class="lq a${bets[g.id] ? ' bet' : ''}" data-g="${esc(g.id)}" style="--d:${d}"><p class="lk"><span>${g.k}</span>${g.hint ? `<em>${S.lkBet}</em>` : ''}<span class="lkx">${LOCK}</span></p>`
+    + `<div class="row">${g.phrase ? `<span class="bub">${esc(g.phrase)}</span>` : ''}<span class="cnt"><b class="D n">${fmt(g.n)}</b><span class="u">${g.u}</span></span></div>`
+    + `<div class="los${cols(g.names) < 4 ? ' w' : ' n4'}" style="--k:${cols(g.names)}">${g.names.map((nm) => `<button class="lo${bets[g.id] === nm ? ' on' : ''}" data-o="${esc(nm)}" style="--c:${colorOf(nm)}"><i></i><span>${esc(shortName(nm))}</span></button>`).join('')}</div>`
+    + `<button class="lr">${LOCK}${S.lkAns}</button></div>`;
+  const K = chat.locked, gs = [];  // only what freeLocked returns: the paid story answers each by code
+  if (two) {
+    const romance = /(^|\s)(amo|amor|quiero|extraño|love|miss)(\s|$)/, said = K.phrases.filter((x) => x.phrase);
+    const ph = chat.kind === 'pareja' ? (two.locked.love && said.find((x) => romance.test(x.phrase))) || said[0] : said.find((x) => !romance.test(x.phrase));
+    if (ph) gs.push({ id: 'p:' + ph.phrase, k: S.lkMore, phrase: ph.phrase, n: ph.n, u: S.times, names: chat.people });
+    if (K.slower) gs.push({ id: 'slow', k: S.lkSlowQ, n: K.slower.n, u: S.lkSlow, names: chat.people });
+  } else {
+    for (const x of K.phrases.slice(0, 2)) if (x.phrase) gs.push({ id: 'p:' + x.phrase, k: S.lkWho, phrase: x.phrase, n: x.n, u: S.times, names: picks(x.name) });
+    const h = K.habit;  // fewer than two phrases: the habit code counted for someone else fills the place
+    if (gs.length < 2 && h && S.habit[h.habit]) gs.push({ id: 'h:' + h.habit, k: S.habitQ[h.habit], n: h.n, u: S.habit[h.habit][1], names: picks(h.name) });
+  }
+  const pets = two && K.pets.length && chat.kind === 'pareja'
+    ? `<button class="lc lq a" style="--d:${160 + gs.length * 90}"><span class="lk"><span>${S.lkPet}</span><span class="lkx">${LOCK}</span></span><span class="row"><span class="pets"><em></em><em></em><em></em></span></span></button>` : '';
+  const names = two ? chat.people : chat.people.slice().sort((x, y) => x.localeCompare(y));  // by the alphabet: who writes most is the paid ranking
+  const prize = (nm, k) => `<button class="lc lp a" data-p="${esc(shortName(nm))}" style="--c:${colorOf(nm)};--d:${300 + k * 60}"><span class="lab"><span class="bl"></span>${LOCK}</span>`
+    + `<span class="hd"><span class="av">${initial(nm)}</span><span class="nm">${esc(shortName(nm))}</span></span></button>`;
+  const secs = two ? S.lkSecs2 : S.lkSecs.filter((x) => !(gs.length && x === S.lkWho));
+  const tile = (b, k, sub) => `<div><b class="D">${b}</b><span>${k}</span><small>${sub}</small></div>`;
+  const quote = (chat.kind === 'amigos' || chat.kind === 'mejores amigos') && SAID.find((x) => /risa/i.test(x)) || SAID.find((x) => !/\{bip\}|pt+m|webon|vaina/i.test(x) && x.length > 14) || SAID[0];
+  const each = n >= 3 ? ' · ' + S.each('US$' + (P.usd / n).toFixed(2)) : '';
+  const mute = fs && fs.begun && fwin().document.getElementById('mute');  // the player's own sound button, mirrored here while its music goes on
+  $('offerIn').innerHTML = `<div class="wall"><p class="wk a"><span>${esc(chat.title)}</span>${mute ? `<button class="snd" id="snd" aria-label="${S.snd}">${mute.innerHTML}</button>` : ''}</p><h1 class="D a" style="--d:60">${S.lkT}</h1>`
+    + (gs.length || pets ? `<div class="lqs">${gs.map((g, k) => game(Object.assign(g, { hint: !k && !Object.keys(bets).length }), 160 + k * 90)).join('')}${pets}</div>` : '')
+    + `<p class="wl2 a" id="lpn" style="--d:280">${two ? S.lkBoth : S.lkEach} <small>· ${S.lkLines}</small></p><div class="lps${two ? ' duo' : ''}">${names.map(prize).join('')}</div>`
+    + `<div class="lss${secs.length < 3 ? ' n' + secs.length : ''}">${secs.map((x, k) => `<button class="lc ls a" style="--d:${420 + k * 60}">${LOCK}<span>${x}</span></button>`).join('')}</div></div>`
+    + `<div class="ins a" id="inside" style="--d:520"><p class="wl2">${S.inT}</p><div class="tl">`
+    + tile(D.prizes, S.inPrizes, two ? S.inHalf : D.prizes === n ? S.inEach : S.inTop) + tile(fmt(D.messages), S.inMsgs, S.inYear(s.meta.year)) + tile(1, S.inLink, two ? S.inBoth : S.inAll(n)) + '</div></div>'
+    + `<div class="rx a" style="--d:600"><p>${quote.split('{bip}').map(esc).join('<b class="bip"><i> </i>bip<i> </i></b>')}</p><small>${S.rxBy}</small></div>`
+    + `<div class="dk"><p class="pr"><b>${two ? S.forTwo(P.label) : S.forAll(P.label, n)}</b><span>${(two ? S.onePays2 : S.onePays) + each}</span></p>`
+    + `<button class="pill buy" id="buy">${t('buy')(P.label)}</button><p class="promise">${t('promise').replace(' · ', '<br>')}</p><p class="paynote" id="payNote" hidden>${t('payStub')}</p></div>`
+    + `<div class="ft"><p class="safe">${LOCK}<span>${t('upPriv')}</span></p><button class="back" id="replay">${t('replay')}</button></div>`;
+  const box = $('offerIn');
+  const call = (el, go) => {  // a locked card never opens and is never a dead end: its lock shakes, the button calls, the offer comes into view
+    for (const x of [el, $('buy')]) { x.classList.remove('shake', 'nudge'); void x.offsetWidth; }
+    el.classList.add('shake'); $('buy').classList.add('nudge');
+    if (go && innerWidth < 900) $('inside').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  };
+  box.querySelectorAll('.lc').forEach((b) => (b.onclick = () => { if (b.dataset.p) { $('lpn').textContent = S.lkIn(b.dataset.p); $('lpn').classList.add('said'); box.querySelectorAll('.lp').forEach((x) => x.classList.toggle('pk', x === b)); } call(b, !b.dataset.p); }));  // a prize card says whose prize is inside
+  box.querySelectorAll('.lq[data-g]').forEach((q) => {
+    const open = () => [...box.querySelectorAll('.lq[data-g]')].filter((x) => !x.classList.contains('bet')).length;
+    q.querySelectorAll('.lo').forEach((o) => (o.onclick = () => {  // his guess stays marked; the answer is what he pays to find out
+      const first = !bets[q.dataset.g];
+      bets[q.dataset.g] = o.dataset.o;
+      q.querySelectorAll('.lo').forEach((x) => x.classList.toggle('on', x === o));
+      q.classList.add('bet');
+      call(q, false);
+      if (first && !open()) setTimeout(() => { if (!$('offer').hidden && q.isConnected) call(q, true); }, 1300);  // every game played: the offer comes
+    }));
+    q.querySelector('.lr').onclick = () => call(q, !!bets[q.dataset.g]);
+  });
+  if (mute) $('snd').onclick = () => { mute.click(); $('snd').innerHTML = mute.innerHTML; };
+  $('buy').onclick = () => startCheckout(TIER);
+  $('replay').onclick = play;
+}
+
+// ---------------------------------------------------------------- 3. payment: Polar's embedded checkout, on top of this page
+// The chat never leaves memory: the checkout is an overlay, the page stays. Only our server decides a payment is real
+// (Polar's signed order.paid webhook); this page only asks it. The reference survives a reload in localStorage
+// (never the chat), so a payment is never lost: the buyer picks the chat again and it goes straight to the paid Wrapped.
+const POLAR_JS = 'https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.0/dist/embed.global.js';
+let pay = null;  // {ref: Polar checkout id, tier, paid, confirmed}
+try { pay = JSON.parse(localStorage.wrappedPay || 'null'); } catch (e) { pay = null; }
+function savePay(p) { pay = p; if (p) localStorage.wrappedPay = JSON.stringify(p); else localStorage.removeItem('wrappedPay'); }
+function note(s) { const n = $('payNote'); if (n) { n.hidden = false; n.textContent = s; } if ($('buy')) $('buy').disabled = false; }
+function polarJs() {
+  if (window.Polar && window.Polar.EmbedCheckout) return Promise.resolve();
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = POLAR_JS; s.onload = ok; s.onerror = () => no(new Error('polar js')); document.head.appendChild(s); });
+}
+// A reference is dropped only when our server says: refunded, used (then done, with its link), or expired, which it
+// says only when Polar itself says the checkout expired or failed (no money was ever taken on it). Never on a timer.
+const SETTLED = ['expired', 'refunded'];
+async function startCheckout(tier) {
+  if (pay && (pay.paid || pay.job)) return waitPaid(0);  // a payment already made is never asked for twice
+  $('buy').disabled = true; $('payNote').hidden = false; $('payNote').textContent = t('payOpen');
+  if (pay) {  // a checkout was opened here: never a second one until our server says this one is settled
+    let v;
+    try { v = await fetch(API + '/api/pay/' + encodeURIComponent(pay.ref)).then((r) => r.json()); } catch (e) { v = null; }
+    if (!v || !v.state) return note(((v && v.why) || t('payAsk')) + ' ' + t('refLine')(pay.ref));
+    if (v.state === 'waiting' && v.polar === 'open' && v.url) return openCheckout(v.url);   // not paid yet: the same checkout again
+    if (!SETTLED.includes(v.state)) {   // paid, used, unknown, or a charge Polar may still be taking: its state, not a new checkout
+      if (v.state === 'waiting') note(t('payPending')(pay.ref));
+      return v.state === 'waiting' ? waitPaid(0, 0, true) : waitPaid(0);
+    }
+    savePay(null);
+  }
+  let r, v = {};
+  try { r = await fetch(API + '/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier, back: location.href.split('#')[0] }) }); v = await r.json().catch(() => ({})); }
+  catch (e) { return note(t('closed')); }
+  if (r.status === 404) return note(t('payStub'));            // selling is off on the server: nothing to pay yet
+  if (v.error === 'not_selling') return note(t('notSelling'));
+  if (!r.ok || !v.checkout_id) return note(v.why || t('closed'));
+  savePay({ ref: v.checkout_id, tier, paid: false, confirmed: false, at: Date.now() });
+  return openCheckout(v.url);
+}
+async function openCheckout(url) {
+  let co;
+  try { await polarJs(); co = await window.Polar.EmbedCheckout.create(url, { theme: 'dark' }); }
+  catch (e) { return note(t('payJs')); }   // the reference stays: the next Buy asks our server about it first
+  co.addEventListener('confirmed', () => savePay(Object.assign({}, pay, { confirmed: true, at: Date.now() })));  // the card is being charged
+  // success: never let Polar send this page away (the chat lives only here); we close its window and ask our server.
+  // If a browser goes away anyway, success_url brings it back here with #paid=<checkout>.
+  co.addEventListener('success', (e) => { e.preventDefault(); setTimeout(() => co.close(), 800); waitPaid(0); });
+  co.addEventListener('close', () => {
+    if (pay && pay.confirmed && !pay.paid) return waitPaid(0);   // closed while the charge runs: ask, never a dead button
+    if (pay && !pay.paid) { note(''); $('payNote').hidden = true; }   // closed before paying: kept; Buy reopens this checkout
+  });
+}
+let waiting = null;
+function waitPaid(n, fails, keepNote) {  // asks our server, which knows only what Polar's signed webhook told it; about 90 s, then a plain sentence
+  if (!pay) return;
+  if (n === 0) { clearTimeout(waiting); fails = 0; }
+  const box = !$('offer').hidden && $('payNote') ? $('payNote') : $('payBack');
+  box.hidden = false; if (!keepNote) box.textContent = t('payWait');
+  const ref = pay.ref, again = (k, f) => { waiting = setTimeout(() => waitPaid(k + 1, f, keepNote), 2000); };
+  fetch(API + '/api/pay/' + encodeURIComponent(ref)).then((r) => r.json().then((v) => [r, v])).then(([r, v]) => {
+    if (v.state === 'paid') { savePay(Object.assign({}, pay, { paid: true, tier: v.tier })); return onPaid(ref); }
+    if (v.state === 'used') {  // its job exists: follow it; the reference stays until the Wrapped is done
+      savePay(Object.assign({}, pay, { paid: true, tier: v.tier, job: v.job }));
+      job = v.job; history.replaceState(null, '', location.pathname + location.search + '#' + job); screen('wait'); steps('read'); return poll();
+    }
+    if (v.state === 'refunded') { savePay(null); return failPay(t('payRefunded'), ref); }
+    if (v.state === 'unknown') return failPay(t('payUnknown'), ref);
+    if (v.state === 'expired') { savePay(null); box.hidden = true; if ($('buy')) $('buy').disabled = false; return; }  // Polar: never paid; it can be bought again
+    if (!r.ok) return failPay(v.why || t('payAsk'), ref, 'wait');
+    if (n < 45) return again(n, fails);
+    failPay(t('payLate'), ref, 'wait');
+  }).catch(() => (n < 45 ? again(n, fails + 1) : failPay(fails >= 45 ? t('payAsk') : t('payLate'), ref, 'wait')));
+}
+// onPaid(token): our server has Polar's confirmation. The upload starts as it does today, carrying the reference.
+function onPaid(token) {
+  if (chat && chat.file) return send(chat.file, token);
+  screen('home'); $('payBack').hidden = false; $('payBack').textContent = t('payBack') + ' ' + t('refLine')(token);  // reloaded: chat gone, payment kept
+}
+function failPay(why, ref, again) {  // every payment trouble ends here: what happened, what to do, the reference
+  fail(why);
+  $('ref').hidden = false; $('ref').textContent = t('refLine')(ref);
+  const b = $('retryPay'); b.hidden = !again;
+  b.onclick = () => { if (again === 'wait') { if (chat) { screen('offer'); offer(); } else screen('home'); waitPaid(0); } else if (chat && chat.file) send(chat.file, ref); else onPaid(ref); };
+}
+
+// ---------------------------------------------------------------- 4. the paid Wrapped: the same upload and wait as site/index.html
 const ORDER = ['up', 'read', 'count', 'write', 'check', 'build'];
 function steps(now) {
   const k = ORDER.indexOf(now);
   $('prog').innerHTML = ORDER.map((s, i) => '<div class="st ' + (i < k ? 'ok' : i === k ? 'now' : '') + '"><i></i>' + t(s) + '</div>').join('');
 }
-function fail(why) { last = null; clearTimeout(timer); screen('fail'); $('why').textContent = why; history.replaceState(null, '', location.pathname); credits(); }
+function fail(why) { last = null; clearTimeout(timer); screen('fail'); $('why').textContent = why; $('ref').hidden = true; $('retryPay').hidden = true; history.replaceState(null, '', location.pathname + location.search); }
 function show(v) {
   last = v;
   if (v.state === 'done') {
-    clearTimeout(timer); screen('done'); credits();
+    clearTimeout(timer); screen('done');
+    if (pay) savePay(null);  // made: the reference has done its job
     $('dT').textContent = v.title || 'Wrapped';
     $('lnk').href = v.link; $('lnk').textContent = v.link.replace(/^https?:\/\//, '');
     $('view').href = v.link; $('dl').href = v.file;
@@ -203,36 +997,451 @@ function show(v) {
     $('copy').onclick = () => navigator.clipboard.writeText(v.link).then(() => { $('copy').textContent = t('copied'); });
     return;
   }
-  if (v.state === 'error' || v.state === 'gone') return fail(v.why || t('closed'));
+  if (ENDS.includes(v.state)) return pay && pay.paid ? failPay((v.why || t('closed')) + ' ' + t('payKept'), pay.ref, 'send') : fail(v.why || t('closed'));
   screen('wait'); $('upBar').hidden = true;
   steps(v.state === 'queued' ? 'read' : (v.step || 'read'));
   $('wK').textContent = v.state === 'queued' ? t('queue')(v.pos || 1) : t('sub2')(v.people, v.messages, v.year);
 }
+const ENDS = ['error', 'gone', 'ended'];   // «ended» without done: a job cut by a restart
 function poll() {
-  fetch(API + '/api/job/' + job).then((r) => r.json()).then((v) => { show(v); if (v.state !== 'done' && v.state !== 'error' && v.state !== 'gone') timer = setTimeout(poll, 3000); })
+  fetch(API + '/api/job/' + job).then((r) => r.json()).then((v) => { show(v); if (v.state !== 'done' && !ENDS.includes(v.state)) timer = setTimeout(poll, 3000); })
     .catch(() => { timer = setTimeout(poll, 6000); });
 }
-function send(f) {
-  if (!f || out) return;
-  if (f.size > 60 * 1024 * 1024) return fail(t('big'));
+function send(f, token) {
   screen('wait'); $('upBar').hidden = false; steps('up'); $('wK').textContent = f.name;
   const x = new XMLHttpRequest();
   x.open('POST', API + '/api/new');
+  x.setRequestHeader('X-Paid', token);  // the Polar checkout id; the server checks it against Polar's signed webhook
+  x.setRequestHeader('X-Tier', (pay && pay.tier) || TIER);  // only compared: the server's tier comes from Polar's product
+  // the tap on «¿Qué chat es?» (kept over a reload); one word, the server checks it against the chat's own options. After a network
+  // error the retry goes without it (a server that does not allow the header refuses the whole upload); the maker then uses its own guess.
+  const kind = chat.kind || localStorage.wrappedKind; if (kind && !chat.noKind) x.setRequestHeader('X-Kind', kind);
   x.upload.onprogress = (e) => { if (e.lengthComputable) $('upBar').firstChild.style.width = (e.loaded / e.total * 100) + '%'; };
   x.onload = () => {
     let v = {}; try { v = JSON.parse(x.responseText); } catch (e) {}
-    if (x.status !== 200 || !v.id) { if (v.out) credits(); return fail(v.why || t('closed')); }
-    job = v.id; history.replaceState(null, '', '#' + job); show({ state: 'queued', pos: v.pos }); poll();
+    if (x.status !== 200 || !v.id) {
+      if (v.error === 'already_used' && v.job) {  // our first upload got in and its answer was lost: follow that job
+        savePay(Object.assign({}, pay, { job: v.job })); job = v.job;
+        history.replaceState(null, '', location.pathname + location.search + '#' + job); show({ state: 'queued', pos: 1 }); return poll();
+      }
+      if (v.error === 'refunded') savePay(null);
+      const end = ['already_used', 'refunded', 'tier_mismatch', 'too_many_tries', 'record_broken'].includes(v.error);
+      return failPay((v.why || t('closed') + ' ' + t('payKept')), v.ref || token, v.error === 'not_paid' ? 'wait' : end ? '' : 'send');
+    }
+    job = v.id; history.replaceState(null, '', location.search + '#' + job); show({ state: 'queued', pos: v.pos }); poll();
   };
-  x.onerror = () => fail(t('closed'));
+  x.onerror = () => { chat.noKind = true; return token ? failPay(t('closed') + ' ' + t('payKept'), token, 'send') : fail(t('closed')); };
   x.send(f);
 }
-$('file').onchange = (e) => { send(e.target.files[0]); e.target.value = ''; };  // cleared, so the same file can be picked again
-['dragover', 'drop'].forEach((n) => document.addEventListener(n, (e) => { e.preventDefault(); if (n === 'drop' && !$('home').hidden) send(e.dataTransfer.files[0]); }));
 window.addEventListener('beforeunload', (e) => { if (!$('wait').hidden) { e.preventDefault(); e.returnValue = ''; } });
-$('retry').onclick = () => { last = null; job = null; history.replaceState(null, '', location.pathname); $('file').value = ''; screen('home'); };
+$('retry').onclick = () => { last = null; job = null; history.replaceState(null, '', location.pathname + location.search); $('file').value = ''; screen('home'); };
+
+// ---------------------------------------------------------------- ?hero=a|b|b2: the first screen (what you get, the honest price, proof); the steps to export only when needed
+const HX = {
+  es: {
+    ttlA: 'Un premio para cada uno de tu grupo.', ttlB: '¿Quién de tu grupo nunca paga?', ttlB2: 'Alguien en tu grupo dijo «ya salgo» 41 veces este año.',
+    subB: 'Tu chat lo sabe. Descúbrelo en 2 minutos.', ej: 'ejemplo · grupo inventado',
+    award: 'PREMIO', aT: 'Banco Central del Yape Prestado', aLn: 'Siempre te yapea… en la noche. ¿Cuál noche? Nadie sabe.', aBub: 'bueno, invito en espíritu',
+    group: 'EL GRUPO', nBig: 'Muerto 38 veces.<br>Revivido 42.', nLn: '«el grupo está muerto» ×38 · «reviviendo el grupo» ×42',
+    guess: '¿QUIÉN LO DIJO?', gQ: '«eso es bullying»', gRv: 'Checho. Justo después de «la pestaña 2 se llama Checho».', gTap: 'Toca un nombre.',
+    free: 'Gratis', freeLn: 'una probadita de tu grupo, aquí mismo.',
+    paid: (p) => 'el Wrapped completo: sus chistes y un premio para cada uno. Paga uno, todos reciben el link.',
+    proof: (n) => '<b>' + n + ' grupos</b> ya hicieron el suyo',
+    how: '¿Cómo saco el chat? 3 pasos',
+    shH: 'Saca el chat de WhatsApp', shGo: 'Ya lo tengo · elegir el archivo',
+    shN: (ph) => (COUPLES ? '' : 'Solo grupos de 3 o más. ') + 'Los números se hacen en tu ' + (ph ? 'celular' : 'compu') + ': no se sube nada.',
+    ios: ['En WhatsApp, abre el grupo y toca su <b>nombre</b> arriba.', 'Baja hasta <b>Exportar chat</b> → <b>Sin archivos</b>.', 'Toca <b>Guardar en Archivos</b> → <b>Guardar</b>. Vuelve aquí.'],
+    and: ['En WhatsApp, abre el grupo y toca <b>⋮</b> arriba a la derecha.', '<b>Más</b> → <b>Exportar chat</b> → <b>Sin archivos</b>.', 'Elige <b>Drive</b> o <b>Guardar en el teléfono</b>. Vuelve aquí.'],
+    desk: 'Hazlo en tu celular y pásate el archivo a esta compu (correo o Drive).',
+    saidH: 'Lo que dijeron los que ya lo hicieron', saidBy: 'mensajes reales, sin nombres', more: (n) => 'y ' + n + ' más',
+    prom: 'Si no los hace reír, te devolvemos el dinero.',
+    ejReal: 'premios de grupos reales, nombres cambiados', ejCouple: 'de una pareja real, nombres cambiados', couples: 'También para parejas y mejores amigos',
+    ejOne: 'de un grupo real, nombres cambiados', og: 'En otros grupos:', rxH: (n) => '<b>' + n + ' grupos</b> ya hicieron el suyo. Lo que dijeron:',
+    val: 'Trae el chat de tu grupo de WhatsApp: <b>cada uno recibe su premio.</b>',
+    howH: '¿Cómo saco el chat?', howMore: 'paso a paso',
+    st: { ios: ['En WhatsApp, abre el grupo y toca su <b>nombre</b>', '<b>Exportar chat</b> → <b>Sin archivos</b>'], and: ['En WhatsApp, abre el grupo y toca <b>⋮</b> → <b>Más</b>', '<b>Exportar chat</b> → <b>Sin archivos</b>'] },
+    st3: (ph) => ph ? 'Guárdalo, vuelve y <b>elígelo aquí</b>' : 'Pásalo a esta compu y <b>elígelo aquí</b>'
+  },
+  en: {
+    ttlA: 'An award for everyone in your group.', ttlB: 'Who in your group never pays?', ttlB2: 'Someone in your group said “on my way” 41 times this year.',
+    subB: 'Your chat knows. Find out in 2 minutes.', ej: 'example · made-up group',
+    award: 'AWARD', aT: 'Central Bank of “I’ll Pay You Tonight”', aLn: 'Always pays you back… tonight. Which night? Nobody knows.', aBub: 'ok, I’m paying in spirit',
+    group: 'THE GROUP', nBig: 'Dead 38 times.<br>Revived 42.', nLn: '“this group is dead” ×38 · “reviving the group” ×42',
+    guess: 'WHO SAID IT?', gQ: '“that’s bullying”', gRv: 'Checho. Right after “tab 2 is called Checho”.', gTap: 'Tap a name.',
+    free: 'Free', freeLn: 'a taste of your group, right here.',
+    paid: (p) => 'the full Wrapped: your jokes and an award for each person. One pays, everyone gets the link.',
+    proof: (n) => '<b>' + n + ' groups</b> made theirs already',
+    how: 'How do I get the chat? 3 steps',
+    shH: 'Get the chat out of WhatsApp', shGo: 'Got it · pick the file',
+    shN: (ph) => (COUPLES ? '' : 'Groups of 3 or more only. ') + 'The numbers are made on your ' + (ph ? 'phone' : 'computer') + ': nothing is uploaded.',
+    ios: ['In WhatsApp, open the group and tap its <b>name</b> at the top.', 'Scroll to <b>Export chat</b> → <b>Without media</b>.', 'Tap <b>Save to Files</b> → <b>Save</b>. Come back here.'],
+    and: ['In WhatsApp, open the group and tap <b>⋮</b> at the top right.', '<b>More</b> → <b>Export chat</b> → <b>Without media</b>.', 'Pick <b>Drive</b> or <b>Save to phone</b>. Come back here.'],
+    desk: 'Do it on your phone and send the file to this computer (email or Drive).',
+    saidH: 'What people who made theirs said', saidBy: 'real messages, in Spanish, from people in Lima (no names)', more: (n) => n + ' more',
+    prom: 'If it doesn’t make you laugh, money back.',
+    ejReal: 'awards from real groups · names changed, translated', ejCouple: 'from a real couple · names changed, translated', couples: 'Also for couples and best friends',
+    ejOne: 'one real group · names changed, translated', og: 'In other groups:', rxH: (n) => '<b>' + n + ' groups</b> made theirs already. What they said, in Spanish:',
+    val: 'Bring your WhatsApp group chat: <b>everyone gets an award.</b>',
+    howH: 'How do I get the chat?', howMore: 'step by step',
+    st: { ios: ['In WhatsApp, open the group and tap its <b>name</b>', '<b>Export chat</b> → <b>Without media</b>'], and: ['In WhatsApp, open the group and tap <b>⋮</b> → <b>More</b>', '<b>Export chat</b> → <b>Without media</b>'] },
+    st3: (ph) => ph ? 'Save it, come back and <b>pick it here</b>' : 'Send it to this computer and <b>pick it here</b>'
+  }
+};
+// What people sent him about their Wrapped, word for word (spelling kept; no name, no photo, no number). The strongest first; Spanish in both languages.
+// {bip}: the middle of the two explicit words is beeped (his «beep the swearpart», 5 Dec); the letters under it are not in the page
+const SAID = ['TU WRAPPED ESTA DE LA RE{bip}MADRE', 'Es lo mejor que he visto', 'osea INCREIBLE', 'Hermano increíble ! Jajaja como nos hemos c{bip}ado de risa esta de ptm', 'Todos me dijeron que de ptmm jaja', 'webon increible de verdad', 'Que de ptmre brooooooo jaja', 'Me gustaron los premios', 'Un éxito', 'Esta excelente esta vaina', 'feeling y todo'], SAID_SHOWN = 6;
+const OS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios'
+  : /Android/.test(navigator.userAgent) ? 'and' : (TIER === 'low' ? 'and' : 'ios');
+let os = OS, guessed = '';
+function heroPaint() {
+  const h = HX[L], P = PRICES[TIER];
+  $('hx').className = 'hx ' + HERO;
+  $('hxH').innerHTML = esc(HERO === 'a' ? h.ttlA : HERO === 'b' ? h.ttlB : h.ttlB2);
+  $('hxS').textContent = HERO === 'a' ? '' : h.subB; $('hxS').hidden = HERO === 'a';
+  $('hxEj').textContent = h.ej;
+  const at = $('cards').scrollLeft;
+  $('cards').innerHTML =
+    `<div class="cd"><div class="lab">${h.award}</div><div class="D ttl">${esc(h.aT)}</div><div class="who"><div class="av">C</div><div class="D nm">Checho</div></div><p class="ln">${esc(h.aLn)}</p><p class="bub">${esc(h.aBub)}</p></div>`
+    + `<div class="cd n"><div class="lab">${h.group}</div><div class="D big">${h.nBig}</div><p class="ln">${esc(h.nLn)}</p></div>`
+    + `<div class="cd g${guessed ? ' done' : ''}"><div class="lab">${h.guess}</div><div class="D q">${esc(h.gQ)}</div><div class="ops">${['Lucho', 'Checho', 'Pato', 'Rafa'].map((n) => `<button class="${guessed && n === 'Checho' ? 'ok' : ''}">${n}</button>`).join('')}</div><p class="rv">${esc(guessed ? h.gRv : h.gTap)}</p></div>`;
+  $('cards').scrollLeft = at;
+  $('cards').querySelectorAll('.ops button').forEach((b) => (b.onclick = () => { guessed = b.textContent; heroPaint(); }));
+  $('dots').innerHTML = [0, 1, 2].map((i) => `<button aria-label="${i + 1}"></button>`).join('');
+  const to = (i) => { const c = $('cards').children[i]; $('cards').scrollTo({ left: c.offsetLeft - $('cards').offsetLeft - (($('cards').clientWidth - c.clientWidth) / 2), behavior: 'smooth' }); };
+  $('dots').querySelectorAll('button').forEach((b, i) => (b.onclick = () => to(i)));
+  [...$('cards').children].forEach((c, i) => c.addEventListener('click', (e) => { if (!e.target.closest('button')) to(i); }));  // a card that peeks comes forward on a click (laptops have no swipe)
+  dot();
+  $('go').textContent = t('pick');
+  $('hxHow').textContent = h.how; $('hxHow').hidden = PHONE;  // on a phone the button itself shows the steps
+  $('tiers').innerHTML = `<p><b>${h.free}</b><span>${esc(h.freeLn)}</span></p><p><b>${P.label}</b><span>${esc(h.paid(P.label))}</span></p>`;
+  $('proof').innerHTML = `<span class="pr1">${CHECK}${esc(h.prom)}</span><span>${h.proof(GROUPS)}</span>` + (COUPLES ? `<span class="cpl">${esc(h.couples)}</span>` : '') + `<span class="pr1">${LOCK}<span>${t('priv')}</span></span>`;
+  $('val').innerHTML = h.val;
+  $('howto').innerHTML = `<h3>${esc(h.howH)}<button id="howMore">${esc(h.howMore)}</button></h3>` + h.st[os].concat(h.st3(PHONE)).map((x, k) => `<p><i>${k + 1}</i><span>${x}</span></p>`).join('');
+  $('howMore').onclick = () => { $('sheet').hidden = false; };
+  $('rxH').innerHTML = h.rxH(GROUPS); $('rxl').innerHTML = SAID.map((s, k) => `<span${k % 2 ? ' class="r"' : ''}>${bips(s)}</span>`).join('');
+  $('below').innerHTML = `<p class="saidH">${esc(h.saidH)}</p><small>${esc(h.saidBy)}</small><div class="said">${SAID.map((s, k) => `<span${k >= SAID_SHOWN ? ' class="more"' : ''} style="--k:${k}">${bips(s)}</span>`).join('')}`
+    + `<button class="saidMore" id="saidMore">${esc(h.more(SAID.length - SAID_SHOWN))}</button></div><p class="prom">${esc(h.prom)}</p>`;
+  $('saidMore').onclick = () => $('below').classList.add('all');
+  $('shH').textContent = h.shH; $('shGo').textContent = h.shGo; $('shN').textContent = h.shN(PHONE);
+  $('tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.os === os));
+  $('shSteps').innerHTML = h[os].map((s) => `<li><span>${s}</span></li>`).join('') + (PHONE ? '' : `<li><span>${esc(h.desk)}</span></li>`);
+  if (HERO === 'c') demoPaint();
+}
+// ---------------------------------------------------------------- ?hero=c: the question changes by itself and the real player deals its award
+// The awards are real ones, drawn by player.html itself: muted, no music fetched, driven from here with the same key a viewer would press.
+// src 'fu': his own group's Wrapped (Falta uno), its real numbers and lines, every name changed. src 'o': the prize and its idea from another
+// group's Wrapped, made general (no nickname, place, brand or phrase of theirs); the line under it is ours, no number and no message, because
+// their words stay theirs. Which job each came from: the hand-in's list (never in git). English is a translation of the same seven (four of his, three of others).
+// src 'pair' (only with COUPLES): a real two-person Wrapped, his own, both names changed: the two numbers side by side, nothing private.
+// The PC board turns all seven. The phone's card turns only the ones that carry numbers and lines (never a card that looks empty): his own group's,
+// plus one more of his (`ph`, phone only: the sticker prize with its real numbers, in the place of the other group's sticker prize); the other groups'
+// prizes show there as titles only, at the end of the chips (`more`: titles found in real Wrappeds, general ones; nothing else of theirs).
+// `lines` are messages from the chat, word for word (the board shows them all). The phone's card carries less, larger: the title, the person, the first
+// number and ONE real line: `tel`, a message from the chat, or without it the award's own sentence (`roast`). See shown().
+const DEMO = {
+  es: {
+    stem: '¿Quién de tu grupo', go: 'Hacer el Wrapped de mi grupo',
+    items: [
+      { src: 'fu', q: ['nunca', 'paga?'], award: 'Plan Destroyer', name: 'Andrés', stats: [['entradas compradas', '0'], ['«smh»', '93']], roast: 'Dos semanas intentando comprar entradas para el cine. Entradas compradas: cero.', lines: ['no paso mi tarjeta', '(no pasa ninguna de mis tarjetas)'], tel: 'no paso mi tarjeta', scene: 0 },
+      { src: 'o', q: ['manda', '40 audios?'], award: 'El Rey del Audio', name: 'Paolo', roast: 'Si cabe en tres palabras, manda un audio de cuatro minutos. Y después otro, corrigiendo el primero.', scene: 5 },
+      { src: 'fu', q: ['nunca', 'lee el chat?'], award: 'No Leyó el Chat', name: 'Felipe', stats: [['mensajes que no leyó, aprox.', '69,000'], ['mensajes en el año', '1,671']], roast: 'Pidió que le expliquen «en menos de 457 mensajes». Dicen que no lee ni el resumen.', lines: ['Expliquen bien en menos de 457 mensajes'], tel: 'Expliquen bien en menos de 457 mensajes', scene: 3 },
+      { src: 'o', q: ['contesta', '3 días tarde?'], award: 'El Fantasma Más Buscado', name: 'Seba', roast: 'Todos lo arroban, nadie lo encuentra. Contesta tres días después, cuando el plan ya pasó.', scene: 0 },
+      { src: 'fu', q: ['se ríe', 'siempre igual?'], award: 'La Risa Más Copiada', name: 'Rodrigo', stats: [['veces el mismo JAJAJA', '217'], ['letras cada uno', '102']], roast: 'Tiene una sola risa. Exactamente la misma. Letra por letra.', tel: 'JAJAJAJAJAJAJAJAJAJAJAJJAJAJAJAJAJAJAJAJJJAJAJAJAJAJAJAAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJAJA', scene: 5 },
+      { src: 'o', q: ['responde con', 'puro sticker?'], award: 'La Reina del Sticker', name: 'Cami', roast: 'No escribe: responde con un sticker. Y si el sticker no existe, lo hace esa misma noche.', scene: 4 },
+      { src: 'fu', ph: 1, q: ['responde con', 'puro sticker?'], award: 'Rey del Sticker y del CAPS LOCK', name: 'Piero', stats: [['stickers', '1,023'], ['mensajes EN MAYÚSCULAS', '1,287']], roast: 'Mandó 1 de cada 3 stickers del grupo. Y cuando escribe, GRITA.', scene: 4 },
+      { src: 'fu', q: ['cobra', 'sin piedad?'], award: 'Cobranza Coactiva', name: 'Coco', stats: [['mensajes que generó su cuenta', '584'], ['mensajes en el año', '1,356']], roast: 'Hizo la cuenta de una parrilla. Desató una guerra civil.', lines: ['no me cuenten', 'yo no ire', 'nucna mas'], scene: 5 }
+    ],
+    more: ['El Rey del Audio', 'El Fantasma Más Buscado', 'La Reina del Sticker', 'La Comediante Oficial', 'El Convocador Eterno', 'Corresponsal Internacional', 'La Presidenta del Chat'],
+    couple: { src: 'pair', stem: '¿Y entre ustedes dos', q: ['quién', 'habla más?'], label: 'DE A DOS', award: 'Empate Técnico', name: 'Majo', stats: [['mensajes de Majo', '14,905'], ['mensajes de Nico', '13,938']], roast: 'Majo gana por **967** mensajes y una avalancha de stickers.', scene: 3 }
+  },
+  en: {
+    stem: 'Who in your group', go: 'Make my group’s Wrapped',
+    items: [
+      { src: 'fu', q: ['never', 'pays?'], award: 'Plan Destroyer', name: 'Andy', stats: [['tickets bought', '0'], ['“smh”', '93']], roast: 'Two weeks trying to buy movie tickets. Tickets bought: zero.', lines: ['my card didn’t go through', '(none of my cards go through)'], tel: 'my card didn’t go through', scene: 0 },
+      { src: 'o', q: ['sends 40', 'voice notes?'], award: 'King of the Voice Note', name: 'Paul', roast: 'If it fits in three words, he sends a four-minute voice note. Then another one, correcting the first.', scene: 5 },
+      { src: 'fu', q: ['never reads', 'the chat?'], award: 'Didn’t Read the Chat', name: 'Phil', stats: [['messages he didn’t read, roughly', '69,000'], ['messages this year', '1,671']], roast: 'Asked for a recap “in under 457 messages”. They say he doesn’t even read the recap.', lines: ['Explain it properly in under 457 messages'], tel: 'Explain it properly in under 457 messages', scene: 3 },
+      { src: 'o', q: ['replies', '3 days late?'], award: 'Most Wanted Ghost', name: 'Seb', roast: 'Everyone tags him, nobody finds him. He answers three days later, when the plan is over.', scene: 0 },
+      { src: 'fu', q: ['always laughs', 'the same?'], award: 'The Most Copy-Pasted Laugh', name: 'Rod', stats: [['times, the same HAHAHA', '217'], ['letters each', '102']], roast: 'Has exactly one laugh. The same one. Letter for letter.', tel: 'HAHAHAHAHAHAHAHAHAHAHAHHAHAHAHAHAHAHAHAHHHAHAHAHAHAHAHAAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHA', scene: 5 },
+      { src: 'o', q: ['answers only', 'in stickers?'], award: 'The Sticker Queen', name: 'Cami', roast: 'She doesn’t type: she answers with a sticker. And if the sticker doesn’t exist, she makes it that same night.', scene: 4 },
+      { src: 'fu', ph: 1, q: ['answers only', 'in stickers?'], award: 'King of Stickers and CAPS LOCK', name: 'Pete', stats: [['stickers', '1,023'], ['messages IN ALL CAPS', '1,287']], roast: 'Sent 1 of every 3 stickers in the group. And when he types, he SHOUTS.', scene: 4 },
+      { src: 'fu', q: ['collects', 'with no mercy?'], award: 'Debt Collection Dept.', name: 'Coco', stats: [['messages his bill set off', '584'], ['messages this year', '1,356']], roast: 'Did the math for one barbecue. Started a civil war.', lines: ['count me out', 'I’m not going', 'nevr again'], scene: 5 }
+    ],
+    more: ['King of the Voice Note', 'Most Wanted Ghost', 'The Sticker Queen', 'The Official Comedian', 'The Eternal Planner', 'Foreign Correspondent', 'President of the Chat'],
+    couple: { src: 'pair', stem: 'And between you two', q: ['who', 'talks more?'], label: 'JUST YOU TWO', award: 'Too Close to Call', name: 'Majo', stats: [['messages from Majo', '14,905'], ['messages from Nico', '13,938']], roast: 'Majo wins by **967** messages and an avalanche of stickers.', scene: 3 }
+  }
+};
+if (COUPLES) for (const l of ['es', 'en']) DEMO[l].items.splice(4, 0, DEMO[l].couple);  // fifth in the round
+const DEMO_CSS = 'html,body,#app,#stage{background:transparent!important}#bg,#bars,#top,#hint,#paused,#wipe,#coach,#nosound,#panel,#drop{display:none!important}'
+  + '.flip{animation-duration:1.2s!important}.ghost{animation-duration:.32s!important}#slide:not(.ghost) [data-a]:not([data-a=msg]){animation-duration:.95s!important;animation-delay:calc(var(--i,0)*160ms + 120ms + var(--d0,0ms))!important}'  // the player's turn (.7s) and its reveal (.55s, 90 ms apart): calmer here (his «un poco mas lentas», then «they move to fast», 5 Dec); its leaving card keeps .32s (the player takes it away then)
+  + '#slide,.ghost{justify-content:flex-start!important}#shr2{visibility:hidden!important;height:0!important;padding:0!important;border:0!important;margin:calc(-2.2cqh) 0 0!important;overflow:hidden!important}'  // the share button keeps its place in the flow (the player measures by it) but takes no room
+  + '.pc .award .lab{font-size:max(11px,var(--m))}.pc .stats span,.pc .bub .a{font-size:max(12.5px,var(--m))}.pc .award .clue,.pc .award .bub{font-size:max(clamp(14px,4.3cqw,18px),var(--m))}'  // the board: no text under 12 px on screen (--m is 12 px divided by the board's scale and the card's shrink)
+  // the phone (.ph): the card is a poster that fills its zone and carries four things to read at arm's length: the title, the person, ONE number and ONE real
+  // line. Its type is --k, the largest that fits that prize in the zone (tune())
+  + '.ph{--k:1}.ph .award{flex:1 0 auto;border-radius:24px;padding:calc(17px*var(--k)) calc(18px*var(--k)) calc(16px*var(--k));gap:calc(9px*var(--k))}'
+  + '.ph .award .lab{font-size:max(12px,var(--m))}.ph .award .ttl{font-size:calc(33px*var(--k))}.ph .award .q{font-size:calc(30px*var(--k))}'
+  + '.ph .who2{gap:calc(11px*var(--k))}.ph .who2 .av{width:calc(44px*var(--k));height:calc(44px*var(--k));font-size:calc(19px*var(--k))}.ph .who2 .nm{font-size:calc(31px*var(--k))}'
+  + '.ph .stats{margin-top:calc(12px*var(--k))!important}.ph .stats div{padding:calc(9px*var(--k)) calc(12px*var(--k)) calc(8px*var(--k))}.ph .stats b{font-size:calc(27px*var(--k))}.ph .stats b.l{font-size:calc(19px*var(--k))}'
+  + '.ph .stats span{margin-top:4px;font-size:max(12.5px,calc(13.5px*var(--k)),var(--m))}'
+  + '.ph .stats div:only-child{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:0 calc(13px*var(--k));padding:calc(8px*var(--k)) calc(15px*var(--k))}'  // the one number: large, its words beside it (under it when there is no room beside)
+  + '.ph .stats div:only-child b,.ph .stats div:only-child b.l{flex:none;font-size:calc(46px*var(--k))}.ph .stats div:only-child span{flex:1 1 6.5em;margin:0;padding:calc(3px*var(--k)) 0;font-size:max(13.5px,calc(16.5px*var(--k)),var(--m));line-height:1.2}'
+  + '.ph .award p.clue{margin-top:calc(12px*var(--k))!important;font-size:max(14.5px,calc(18px*var(--k)),var(--m));line-height:1.3;opacity:1}'
+  + '.ph #awbody>div:last-child:not(.stats):not(.who2):not(.q){margin-top:calc(12px*var(--k))!important}'
+  + '.ph .award .bub{max-width:100%;padding:calc(8px*var(--k)) calc(13px*var(--k));border-radius:4px 16px 16px 16px;font-size:max(14.5px,calc(18px*var(--k)),var(--m));line-height:1.26}.ph .award .bub .a{display:none}';
+const DEMO_LOOPS = 10, CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let dK = 0, dN = 0, dP = 0, dT = null, dReady = false, dTap = false, dCss = null;
+let dPad = null, dZs = 1, dZg = 1, dQuiet = false;  // the free zone inside the player; the shrink of the card on screen and of the one leaving
+let dHeld = false, dWait = 0, dEnd = 0;  // a prize held by a finger or the mouse; what is left of its stay, and when it ends
+let dZone = 0, rI = 0, rT = null;  // the phone: the height of the card's zone; the newest reaction on the first screen and its timer
+const KLO = .75, KHI = 1.6, dKs = new Map();  // the phone's card: the smallest and the largest type, and the size each prize got on this layout
+// The least height the phone's card needs: its tallest prize at the smallest type, by card width (measured in each language; the script is kept with the
+// hand-in, calib3.js). When a prize's words change and it no longer fits, the player's own shrink is the net until it is measured again.
+const ZMIN = { es: [[0, 293], [316, 274], [386, 263], [516, 231]], en: [[0, 311], [316, 293], [386, 274], [516, 249]] };
+const zmin = (w) => ZMIN[L].filter((r) => r[0] <= w + 1).pop()[1];
+const SHORT = SAID.indexOf(SAID.slice().sort((a, b) => a.length - b.length)[0]);  // a reaction of one line, to measure with
+const its = () => DEMO[L].items.filter((x) => (one ? !x.ph : x.src !== 'o'));  // the prizes that turn: all seven on the board, on the phone the ones with numbers and lines
+const bips = (s) => s.split('{bip}').map(esc).join('<b class="bip"><i> </i>bip<i> </i></b>');
+const dWin = () => $('demo').contentWindow;
+// What a prize's card carries. The board: all of it. The phone: its first number and ONE real line (a message from the chat, or else the award's own sentence).
+const shown = (x) => (one ? { stats: x.stats, roast: x.roast, lines: x.lines } : { stats: x.stats && x.stats.slice(0, x.src === 'pair' ? 2 : 1), roast: x.tel ? undefined : x.roast, lines: x.tel && [x.tel] });
+const wc = (s) => String(s || '').split(/\s+/).filter(Boolean).length;
+function stay(x) {  // how long a prize stays once turned: 0.35 s for each word on its card plus 1.5 s, never under 4 s (his «they move to fast, unreadable», 5 Dec)
+  const c = shown(x), n = wc(x.award) + wc(x.name) + (c.stats || []).reduce((a, v) => a + wc(v[0]) + wc(v[1]), 0) + wc(c.roast) + (c.lines || []).reduce((a, l) => a + wc(l), 0);
+  return Math.max(4000, 1500 + 350 * n);
+}
+const BOARD = [1366, 768];  // the one-screen PC board, in its own pixels
+let one = false, U = 1, BH = BOARD[1];  // the board is on, the size of one board pixel, and the board's height in its own pixels
+function board() {  // true when the layout changed
+  const was = one, W = innerWidth, H = innerHeight, u0 = Math.min(W / BOARD[0], H / BOARD[1]), root = document.documentElement.style;
+  one = W >= 1180 && W >= H * 1.07;  // wide enough for three columns at a size that reads (under it the small lines went to 10 px), and not so tall that the board would float; every other window gets the phone's column
+  // a window as large as the board or larger: the board grows with it, as approved. A smaller one: the type keeps its size and the board gives up height (down to 650 of its 768)
+  U = u0 >= 1 ? u0 : Math.max(.86, Math.min(W / BOARD[0], H / 650, 1)); BH = u0 >= 1 ? BOARD[1] : Math.max(650, Math.min(BOARD[1], Math.round(H / U)));
+  const t = (BOARD[1] - BH) / 118;
+  document.body.classList.toggle('one', one); root.setProperty('--u', U.toFixed(4) + 'px'); root.setProperty('--bh', BH); root.setProperty('--q', t.toFixed(3)); root.setProperty('--sq', (1 - .3 * t).toFixed(3));
+  return was !== one;
+}
+const dLive = () => !document.hidden && !$('home').hidden && $('sheet').hidden && scrollY < innerHeight * .7;
+function pads() {  // the player shrinks a card that does not fit with CSS zoom, which would shrink this padding too: it is divided back
+  if (!dCss || !dPad) return;
+  const p = (z) => `padding:${Math.round(dPad[0] / z)}px ${Math.round(dPad[1] / z)}px ${Math.round(dPad[2] / z)}px!important`;
+  dCss.textContent = DEMO_CSS + `:root{--m:${(12 / (dZs * (one ? U : 1))).toFixed(2)}px}#slide{${p(dZs)}}.ghost{${p(dZg)}}` + (dQuiet ? '#fx{visibility:hidden}' : '');
+}
+function dKey() { const w = dWin(); dZg = dZs; dZs = 1; pads(); w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight' })); }  // the player's own «next»: first press turns the card, second brings the next one
+function dStart() {  // the player gets the awards starting from the question on screen
+  const it = its(), n = it.length, cards = [];
+  for (let k = 0; k < n * DEMO_LOOPS; k++) {
+    const x = it[(dK + k) % n], c = shown(x);
+    cards.push({ type: 'card', label: x.label, award: x.award, name: x.name, stats: c.stats, roast: c.roast, scene: x.scene, lines: c.lines && c.lines.map((text) => ({ who: x.name, text })) });
+  }
+  dP = 0; dZg = dZs; dZs = 1; pads(); dWin().postMessage({ wrappedStory: { meta: { title: 'Wrapped', year: 2026, lang: L, people: it.map((x) => x.name) }, slides: cards } }, '*');
+}
+function ask(still) {  // the question leaves upward, the next one rises line by line
+  const r = $('rot'), x = its()[dK], q = x.q;
+  $('stem').textContent = x.stem || DEMO[L].stem; $('czEj').textContent = x.src === 'pair' ? HX[L].ejCouple : one ? HX[L].ejReal : HX[L].ejOne;
+  if (still) r.innerHTML = '';
+  [...r.children].forEach((p) => { p.classList.remove('still'); p.classList.add('out'); setTimeout(() => p.remove(), 660); });
+  r.insertAdjacentHTML('beforeend', `<span class="ph${still ? ' still' : ''}">${q.map((l, k) => `<span class="ln" style="--k:${k}"><i>${esc(l)}</i></span>`).join('')}</span>`);
+}
+function marks(ms) {
+  [...$('sb').children].forEach((s, k) => { s.className = ''; if (k === dK) { s.style.setProperty('--ms', ms + 'ms'); void s.offsetWidth; } s.className = k < dK ? 'done' : k === dK ? 'now' : ''; });
+  const tb = $('tb'), row = tb.firstChild; if (!row) return;  // the prizes' tabs: the one on screen is lit and brought to the middle
+  const bs = [...row.querySelectorAll('button')]; $('nv').textContent = (dK + 1) + ' / ' + bs.length;  // the phone says which one of how many
+  bs.forEach((b, k) => { b.className = ''; if (k === dK) { b.style.setProperty('--ms', ms + 'ms'); void b.offsetWidth; b.className = 'on'; } });
+  const b = bs[dK], w = tb.clientWidth;
+  if (!one) { row.style.transform = ''; tb.className = 'tb'; tb.scrollTo({ left: b.offsetLeft - (w - b.offsetWidth) / 2, behavior: CALM ? 'auto' : 'smooth' }); return; }  // the phone: the strip is the finger's too, so it scrolls
+  tb.scrollLeft = 0;  // a tab reached with the keyboard would scroll the strip by itself
+  const x = Math.round(Math.min(0, Math.max(w - row.scrollWidth, w / 2 - b.offsetLeft - b.offsetWidth / 2)));
+  row.style.transform = 'translateX(' + x + 'px)'; $('tb').className = 'tb' + (x >= 0 ? ' s' : '') + (x <= w - row.scrollWidth ? ' e' : '');  // no fade on the side where the strip ends
+}
+function jump(k) {  // a tab is pressed: that prize now, dealt again from there
+  const n = its().length; dTap = true; dK = (k - 1 + n) % n; dP = n * DEMO_LOOPS; beat();
+}
+function beat(same) {  // one accusation: its question, its award face down, the turn; then the prize stays for as long as its words need (stay)
+  clearTimeout(dT); dWait = 0;
+  if (!dLive()) { dT = setTimeout(() => beat(same), 500); return; }
+  const n = its().length;
+  if (same !== true) {
+    dK = (dK + 1) % n; dN++; ask();
+    if (dReady) { if (dWin().document.querySelector('#slide .who2') && ++dP < n * DEMO_LOOPS) dKey(); else dStart(); }  // out of step or at the end: dealt again from this question
+  }
+  const front = 1200, ms = one ? Math.min(stay(its()[dK]), 4130) : stay(its()[dK]);  // the PC board keeps the pace he approved (5.33 s a prize: «for pc its good», 5 Dec); the phone gives each prize the time its words need
+  if (dQuiet !== (dN > 0 && !dTap)) { dQuiet = !dQuiet; pads(); }  // confetti for the first prize and for whoever taps; the rest turn in peace
+  dTap = false; marks(front + ms);
+  dT = setTimeout(() => { if (dReady) dKey(); dWait = ms; dEnd = Date.now() + ms; if (!dHeld) dT = setTimeout(beat, ms); }, front);
+  if (!one && same !== true) { clearTimeout(rT); rT = setTimeout(rxPush, front + 1100); }  // the phone: once the prize has turned, one more reaction arrives
+}
+function hold(on) {  // a finger on the prize, or the mouse over it, holds it: its count stops, and goes on when it is let go (never less than 1.5 s later)
+  if (on === dHeld) return;
+  dHeld = on; document.body.classList.toggle('held', on);
+  if (!dWait) return;
+  if (on) { clearTimeout(dT); dWait = Math.max(1500, dEnd - Date.now()); } else { dEnd = Date.now() + dWait; dT = setTimeout(beat, dWait); }
+}
+// the reactions on the phone's first screen: the ones that fit whole, the newest at the bottom; the strongest first, then one more with each prize
+function rxSet(to, fresh, max) {  // how many are shown
+  const kids = [...$('rxl').children], n = Math.min(max || 9, kids.length), room = $('rxl').clientHeight + .5;
+  kids.forEach((b) => b.classList.remove('on', 'in'));
+  let h = 0, k = 0;
+  for (; k < n; k++) { const b = kids[((to - k) % kids.length + kids.length) % kids.length]; b.classList.add('on'); b.style.order = -k; h += b.offsetHeight + (k ? 6 : 0); if (h > room) { b.classList.remove('on'); break; } }
+  if (k && fresh) kids[to].classList.add('in');
+  return k;
+}
+function rxStart(n) { for (rI = n - 1; rI > 0 && rxSet(rI, 0, rI + 1) <= rI; rI--); rxSet(rI = Math.max(0, rI), 0, rI + 1); }  // the first ones, as many as fit whole
+function rxPush() { if (!dLive()) return; for (let t = SAID.length; t-- && !rxSet(rI = (rI + 1) % SAID.length, true);); }  // one that does not fit whole is passed over
+function fitQ() {  // the longest line of any question fills the width, never more
+  const m = document.createElement('span'); m.className = 'D'; m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:100px';
+  document.body.appendChild(m);
+  let w = 1; for (const x of its()) for (const l of x.q) { m.textContent = l; w = Math.max(w, m.offsetWidth); }
+  m.remove();
+  $('rot').style.setProperty('--fs', Math.min(one ? 90 * U : Math.max(28, Math.min(58, Math.round($('hx').clientHeight * ($('hx').classList.contains('tg') ? .05 : .06)))), Math.floor($('hxH').clientWidth / w * 100)) + 'px');
+}
+function narrow() {  // the phone's first screen, filled exactly: what this height has room for, then the card's zone, then more reactions, then the gaps
+  const hx = $('hx'), zn = $('zn'), rl = $('rxl'), st = hx.style;
+  st.setProperty('--e', '0px'); zn.style.height = rl.style.height = '0px'; st.minHeight = '';
+  const H = hx.clientHeight, w = zn.clientWidth, lo = zmin(w), cap = Math.round(w * 1.3);  // the card: never shorter than its tallest prize needs, never taller than a poster of its width
+  hx.className = 'hx c s1'; const b = rl.children[SHORT]; b.classList.add('on'); const slot = b.offsetHeight + 6; b.classList.remove('on');
+  // from the fullest screen down, the first that leaves the card its room: everything (a reaction with its heading, the plain line under the question, the
+  // money-back line) · without the money-back line · without the plain line · tight, the reaction alone · tight, no reaction
+  let n = 0, z = 0;
+  for (const [cls, ok] of [['s1 s2 s3', lo * 1.15], ['s1 s2', lo * 1.15], ['s1', lo * 1.15], ['s1 tg', lo], ['tg', 0]]) {
+    hx.className = 'hx c ' + cls; fitQ();
+    st.minHeight = '0px'; st.height = 'auto'; const fixed = hx.offsetHeight; st.height = st.minHeight = '';  // everything but the card and the reactions
+    n = cls[1] === '1' ? 1 : 0; z = H - fixed - (n ? slot - 6 : 0);
+    if (z >= ok) break;
+  }
+  while (n && n < 4 && z - slot >= cap) { n++; z -= slot; }  // room beyond the card's: more reactions, up to four
+  if (z < lo) { st.minHeight = Math.ceil(H + lo - z) + 'px'; z = lo; }  // a window too small for it all: the page scrolls a little and the button stays in view
+  st.setProperty('--e', Math.floor(Math.max(0, z - cap) / 4) + 'px'); z = Math.min(z, cap);
+  zn.style.height = Math.floor(z) + 'px'; rl.style.height = (n ? n * slot - 6 : 0) + 'px';
+  rxStart(n);
+}
+function place() {  // the player lies behind the whole first screen (its confetti flies over it); its card is kept inside the free zone
+  const f = $('demo'); if (!f) return;
+  const root = dCss && dCss.ownerDocument.documentElement;
+  if (root) root.className = one ? 'pc' : 'ph';
+  if (one) {  // the board: the player is a 460 px strip of board pixels behind the card's column, grown with the board; the card's top edge sits under the small label
+    const t = (BOARD[1] - BH) / 118; $('hx').style.minHeight = '';
+    f.style.left = Math.round(552 * U) + 'px'; f.style.width = '460px'; f.style.height = BH + 'px'; f.style.transform = 'scale(' + U.toFixed(4) + ')';
+    dPad = [Math.round(150 - 22 * t), 20, Math.round(BH - 622 + 84 * t)]; pads(); tune();
+    // the note at the foot of the right column: where the 12 px floor makes it longer than its room it moves up, and the reactions above it give up that room
+    const top = document.documentElement.style, sd = document.querySelector('.side'); top.setProperty('--mo', '0px');
+    const over = sd.querySelector('.msg').getBoundingClientRect().bottom + 12 * U - sd.getBoundingClientRect().bottom;
+    if (over > 0) top.setProperty('--mo', Math.ceil(over) + 'px');
+    return;
+  }
+  f.style.left = '0'; f.style.width = '100%'; f.style.height = f.style.transform = '';
+  narrow();
+  const H = $('hx').getBoundingClientRect(), Z = $('zn').getBoundingClientRect();
+  dPad = [Z.top - H.top, 22, H.bottom - Z.bottom]; dZone = Z.height; dKs.clear();
+  pads(); tune();
+}
+function tune() {  // the phone's card: each prize in the largest type that fits its zone, between KLO and KHI (a short prize reads larger); the player's own shrink stays as the last net
+  if (!dReady) return;
+  const w = dWin(), sl = w.document.getElementById('slide'), aw = sl.querySelector('.award'), x = its()[dK]; if (!aw) return;
+  if (one) {  // the board: the player's own shrink (its fit()), found again with the 12 px floor in it: a shrunk card's small labels grow back to 12 px on screen and need that room
+    dZs = 1; pads(); sl.style.zoom = ''; sl.style.removeProperty('--m');
+    const kids = [...sl.children], cs = w.getComputedStyle(sl), room = sl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), last = kids[kids.length - 1];
+    let z = 1;
+    for (let n = 0; n < 4; n++) {
+      const need = last.offsetTop + last.offsetHeight - kids[0].offsetTop, zn = need > room + 1 ? Math.max(.6, Math.floor(room / need * 1000) / 1000) : 1;
+      if (zn >= z - .002) break;
+      z = zn; sl.style.setProperty('--m', (12 / (z * U)).toFixed(2) + 'px');
+    }
+    if (z < 1) { sl.style.zoom = z; dZs = z; pads(); }
+    return;
+  }
+  if (!sl.querySelector('.who2')) { sl.style.setProperty('--k', dKs.get(x) || 1); return; }  // face down: the size it had the last time round
+  if (sl.style.zoom) { dZs = 1; pads(); sl.style.zoom = ''; }
+  // too tall for the zone, or a word wider than its box. Each box is asked about itself: the card's body as a whole reads «wider» while its parts pop in (their scale overshoots), and the type was left at its smallest
+  const boxes = [aw.querySelector('.ttl'), ...aw.querySelectorAll('.who2, .stats > div')], over = () => aw.offsetHeight > dZone + 1 || boxes.some((e) => e.scrollWidth > e.clientWidth + 1);
+  let lo = KLO, hi = KHI;
+  for (let n = 0; n < 7; n++) { const k = (lo + hi) / 2; sl.style.setProperty('--k', k.toFixed(3)); if (over()) hi = k; else lo = k; }
+  sl.style.setProperty('--k', lo.toFixed(3)); dKs.set(x, lo.toFixed(3));
+  if (aw.offsetHeight > dZone + 1 && w.fit) w.fit();
+}
+function demoPaint() {
+  const d = DEMO[L], it = its(); dK %= it.length;
+  $('hxS').hidden = true; $('go').textContent = d.go;
+  $('hxH').innerHTML = `<span class="stem" id="stem"></span><span class="rot" id="rot"></span>`;
+  $('sb').innerHTML = it.map(() => '<s><u></u></s>').join('');
+  $('tb').innerHTML = '<div>' + it.map((x) => `<button>${esc(x.award)}</button>`).join('') + (one ? '' : `<span class="og"><b>${esc(HX[L].og)}</b>${d.more.map(esc).join(' · ')}</span>`) + '</div>';
+  [...$('tb').querySelectorAll('button')].forEach((b, k) => (b.onclick = (e) => { e.stopPropagation(); jump(k); }));
+  ask(true); fitQ(); place();
+  if (dReady) { dStart(); beat(true); }
+}
+function demoInit() {
+  const f = document.createElement('iframe'); f.id = 'demo'; f.className = 'demo'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); $('hx').prepend(f);
+  document.body.classList.add('hxc'); $('sb').hidden = false; $('cz').hidden = false; board(); fitQ(); place();
+  addEventListener('message', (e) => {
+    if (e.source !== dWin()) return;
+    e.stopImmediatePropagation();  // never mistaken for the free story's player
+    if (!(e.data || {}).wrappedReady) return;
+    const w = dWin(), doc = w.document, make = doc.createElement.bind(doc);
+    for (const k of Object.keys(w.WRAPPED_ASSETS || {})) if (k.startsWith('music/')) delete w.WRAPPED_ASSETS[k];  // no music is fetched for a muted example
+    doc.createElement = (n, o) => { if (n === 'canvas') throw new Error('no share picture in the example'); return make(n, o); };  // the player would draw a 1080×1920 share picture at every award
+    dCss = doc.createElement('style'); doc.head.appendChild(dCss); place();
+    const sl = doc.getElementById('slide');
+    new MutationObserver(() => { const z = parseFloat(sl.style.zoom) || 1; if (z !== dZs) { dZs = z; pads(); } }).observe(sl, { attributes: true, attributeFilter: ['style'] });
+    new MutationObserver(tune).observe(sl, { childList: true, subtree: true });
+    dReady = true; dStart(); $('demo').classList.add('on'); beat(true);
+  });
+  $('demo').src = 'player.html?s=1&auto=0&mute=1';
+  let sw = null, swAt = 0, idle = null;
+  const prev = () => jump((dK - 1 + its().length) % its().length);
+  const tap = (e) => {  // a tap is «next», as in the story; on the phone a tap on the left third of the prize is the one before
+    if (Date.now() - swAt < 500) return;
+    const r = $('zn').getBoundingClientRect();
+    if (!one && e.currentTarget === $('cz') && e.clientY > r.top && e.clientY < r.bottom && e.clientX < r.left + r.width * .3) return prev();
+    dTap = true; beat();
+  };
+  $('cz').onclick = tap; $('hxH').onclick = tap;
+  for (const el of [$('cz'), $('hxH')]) {  // a finger: while it is down the prize is held; a swipe left is «next», right is the one before (not on the chips: there the finger scrolls them)
+    el.addEventListener('touchstart', (e) => { sw = e.target.closest('#tb') ? null : [e.touches[0].clientX, e.touches[0].clientY, Date.now()]; if (sw) hold(true); }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+      hold(false); if (!sw) return;
+      const t = e.changedTouches[0], dx = t.clientX - sw[0], dy = t.clientY - sw[1], long = Date.now() - sw[2] > 450; sw = null;
+      if (Math.abs(dx) >= 44 && Math.abs(dx) >= Math.abs(dy) * 1.4) { swAt = Date.now(); if (dx < 0) { dTap = true; beat(); } else prev(); }
+      else if (long) swAt = Date.now();  // a finger that only held it: the click that follows is not «next»
+    }, { passive: true });
+    el.addEventListener('touchcancel', () => { sw = null; hold(false); }, { passive: true });
+  }
+  // the mouse over the prize holds it while it moves there; a mouse left lying on it lets go after 6 s, so the page never looks stuck
+  $('cz').addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; hold(true); clearTimeout(idle); idle = setTimeout(() => hold(false), 6000); });
+  $('cz').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearTimeout(idle); hold(false); } });
+  addEventListener('resize', () => { if (board()) heroPaint(); else { fitQ(); place(); } });  // crossing 1000 px deals the cards again (with or without their chat lines)
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitQ(); place(); });
+  beat(true);  // the questions change even before the player is there
+}
+function dot() {
+  const c = $('cards'), w = c.scrollWidth - c.clientWidth, k = w > 0 ? Math.round(c.scrollLeft / w * 2) : 0;
+  $('dots').querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === k));
+}
+if (HERO) {
+  document.body.classList.add('hxon'); $('hx').hidden = false; $('below').hidden = false;
+  $('payBack').classList.add('inhx'); $('hx').insertBefore($('payBack'), $('go')); $('hx').appendChild($('file'));  // the input leaves the hidden old hero (iOS opens no picker for an input under display:none)  // a payment kept after a reload still shows above the button
+  $('cards').addEventListener('scroll', dot, { passive: true });
+  const sheet = (on) => { $('sheet').hidden = !on; };
+  $('go').onclick = () => (PHONE ? sheet(true) : $('file').click());
+  $('hxHow').onclick = () => sheet(true);
+  $('shGo').onclick = () => $('file').click();
+  $('shX').onclick = () => sheet(false);
+  $('sheet').onclick = (e) => { if (e.target === $('sheet')) sheet(false); };
+  $('tabs').querySelectorAll('button').forEach((b) => (b.onclick = () => { os = b.dataset.os; heroPaint(); }));
+  $('file').addEventListener('change', () => sheet(false));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('sheet').hidden) { $('shGo').classList.remove('nudge'); void $('shGo').offsetWidth; $('shGo').classList.add('nudge'); } });  // back from WhatsApp with the sheet open: the button that picks the file calls
+}
+if (HERO === 'c') board();
 paint();
+if (HERO === 'c') demoInit();
+const back = /^#paid=([0-9a-f-]{36})$/.exec(location.hash);   // sent back by Polar's success_url: the payment is found again
+if (back) { history.replaceState(null, '', location.pathname + location.search); if (!pay || pay.ref !== back[1]) savePay({ ref: back[1], tier: TIER, paid: false, confirmed: true, at: Date.now() }); }
 if (/^#[0-9a-f]{12}$/.test(location.hash)) { job = location.hash.slice(1); screen('wait'); steps('read'); poll(); }
+else if (pay && (pay.paid || pay.confirmed || pay.job)) waitPaid(0);   // came back after paying: our server says where it stands
+else if (pay) {   // a checkout opened, never confirmed here: kept until our server says it is settled (Buy reopens it)
+  fetch(API + '/api/pay/' + encodeURIComponent(pay.ref)).then((r) => r.json())
+    .then((v) => { if (v.state === 'paid' || v.state === 'used') waitPaid(0); else if (SETTLED.includes(v.state)) savePay(null); })
+    .catch(() => {});   // no answer: kept, and asked again on the next visit
+}
+// preview only: ?screen=done shows the last screen with an example link (nothing is fetched)
+if (new URLSearchParams(location.search).get('screen') === 'done') show({ state: 'done', title: 'Los del Sábado', link: 'https://landox.net/w/ejemplo', file: '#' });
 </script>
 </body>
 </html>
